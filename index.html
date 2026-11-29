@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171326">
+<title>GM STUDIO — RETRO ARCADE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+:root{--ink:#171326;--panel:#241d38;--cream:#fff0c8;--muted:#c5b7d9;--pink:#ff5c8a;--cyan:#62e6dc;--yellow:#ffd166;--line:#5b4b73}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background-color:var(--ink);color:var(--cream);font-family:'VT323',monospace;font-size:22px;min-height:100vh;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:4px 4px}
+.wrap{width:min(1080px,92%);margin:auto}
+header{padding:24px 0 16px;border-bottom:4px solid var(--pink);background:#171326eF}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-family:'Press Start 2P',monospace;font-size:clamp(17px,3vw,26px);color:var(--yellow);text-shadow:3px 3px 0 #9c426c}
+.brand span{color:var(--cyan)}
+.tag{font-family:'Press Start 2P';font-size:9px;color:var(--muted);line-height:2}
+.hero{text-align:center;padding:64px 0 44px}
+.kicker{font-family:'Press Start 2P';font-size:10px;letter-spacing:2px;color:var(--cyan);line-height:2}
+h1{font-family:'Press Start 2P';font-size:clamp(24px,5vw,46px);line-height:1.55;margin:18px 0;color:var(--cream);text-shadow:4px 4px 0 #a43e70}
+.hero p{font-size:28px;color:var(--muted);margin:10px auto;max-width:650px}
+.pixel-rule{height:8px;background:repeating-linear-gradient(90deg,var(--cyan) 0 16px,transparent 16px 22px,var(--pink) 22px 38px,transparent 38px 44px);margin:0 auto;width:min(420px,80%)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
+h2{font-family:'Press Start 2P';font-size:14px;line-height:1.8;color:var(--yellow)}
+.count{font-size:20px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-bottom:48px}
+.card{background:var(--panel);border:3px solid var(--line);box-shadow:7px 7px 0 #0b0913;overflow:hidden;display:flex;flex-direction:column}
+.art{height:185px;display:grid;place-items:center;position:relative;overflow:hidden;border-bottom:3px solid var(--line)}
+.art.space{background:radial-gradient(circle at 50% 45%,#344b8b,#171326 68%)}
+.art.football{background:linear-gradient(#29395b 0 40%,#237447 40% 100%)}
+.art:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:29px 27px;opacity:.5}
+.pixel-icon{font-size:82px;filter:drop-shadow(5px 5px 0 #171326);z-index:1}
+.art-label{position:absolute;bottom:10px;left:12px;font-family:'Press Start 2P';font-size:9px;color:white;z-index:2;text-shadow:2px 2px #171326}
+.card-body{padding:20px;display:flex;flex-direction:column;flex:1}
+.card h3{font-family:'Press Start 2P';font-size:14px;line-height:1.8;color:var(--cyan);margin:0 0 10px}
+.card p{color:var(--muted);font-size:23px;line-height:1.25;margin:0 0 18px;flex:1}
+.play{display:inline-block;text-align:center;text-decoration:none;background:var(--pink);color:#1b1225;border:0;border-bottom:5px solid #a93c67;padding:13px 15px;font-family:'Press Start 2P';font-size:11px;line-height:1.8;transition:transform .12s,filter .12s}
+.play:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.note{border:2px dashed var(--line);padding:16px 18px;color:var(--muted);font-size:22px;margin:0 0 45px}
+.note strong{color:var(--yellow)}
+footer{border-top:3px solid var(--line);padding:25px 0 32px;text-align:center;color:var(--cyan);font-family:'Press Start 2P';font-size:10px;line-height:2.2}
+footer small{display:block;color:var(--muted);font:20px 'VT323',monospace;margin-top:8px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:45px 0 32px}.art{height:160px}.top{justify-content:center;text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand">GM <span>STUDIO</span></div><div class="tag">INSERT COIN // PRESS START</div></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">★ WITAJ W NASZYM ARCADE ★</div>
+  <h1>RETRO GAME ZONE</h1>
+  <div class="pixel-rule"></div>
+  <p>Małe gry, wielka zabawa. Wybierz automat i pokaż, na co Cię stać!</p>
+</section>
+<section>
+  <div class="section-head"><h2>WYBIERZ GRĘ_</h2><div class="count">2 GRY DOSTĘPNE</div></div>
+  <div class="grid">
+    <article class="card">
+      <div class="art space"><div class="pixel-icon">🚀</div><div class="art-label">SPACE / 001</div></div>
+      <div class="card-body">
+        <h3>SPACE GAME</h3>
+        <p>Leć przez galaktykę, unikaj asteroid i kosmitów. Jak daleko uda Ci się dolecieć?</p>
+        <a class="play" href="games/space-game/">▶ GRAJ TERAZ</a>
+      </div>
+    </article>
+    <article class="card">
+      <div class="art football"><div class="pixel-icon">⚽</div><div class="art-label">SPORT / 002</div></div>
+      <div class="card-body">
+        <h3>PENALTY MASTER</h3>
+        <p>Pięć strzałów, jeden bramkarz. Wyceluj, strzel i zostań mistrzem rzutów karnych!</p>
+        <a class="play" href="games/penalty-master/">▶ GRAJ TERAZ</a>
+      </div>
+    </article>
+  </div>
+</section>
+<div class="note"><strong>★ NOWE GRY WKRÓTCE!</strong><br>To dopiero początek — kolejne tytuły będą stopniowo pojawiać się w naszym salonie gier.</div>
+</main>
+<footer class="wrap">STRONA ZROBIONA PRZEZ GM STUDIO<br>BAW SIĘ DOBRZE!<small>© GM STUDIO — GAME ON!</small></footer>
+</body>
+</html>
