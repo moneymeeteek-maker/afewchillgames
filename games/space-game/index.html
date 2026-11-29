@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPACE GAME | GM STUDIO</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#020510;color:white;font-family:Arial,sans-serif;
+ overflow:hidden;user-select:none
+}
+#game{
+ width:100vw;height:100dvh;position:relative;
+ background:radial-gradient(ellipse at center,#101d43,#020510 80%);
+}
+canvas{width:100%;height:100%;display:block}
+#hud{
+ position:absolute;top:15px;left:0;width:100%;
+ display:flex;justify-content:space-around;
+ pointer-events:none;text-shadow:0 0 12px #00dfff;
+}
+.stat{text-align:center;font-size:11px;color:#8eeaff}
+.stat strong{display:block;font-size:21px;color:white;margin-top:5px}
+#progress{
+ position:absolute;top:68px;left:5%;width:90%;height:4px;
+ background:#20304c;border-radius:10px;overflow:hidden
+}
+#progress div{height:100%;width:0;background:#00eaff;box-shadow:0 0 15px #00eaff}
+.overlay{
+ position:absolute;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;
+ padding:25px;background:#030719d9;z-index:5
+}
+.hidden{display:none!important}
+h1{
+ font-size:clamp(35px,8vw,65px);font-weight:1000;
+ color:#7af7ff;text-shadow:0 0 15px #00cfff,0 0 40px #0066ff;
+ letter-spacing:4px
+}
+.subtitle{letter-spacing:5px;color:#8da9c9;font-size:11px;margin:12px}
+button{
+ color:white;background:linear-gradient(110deg,#087bd8,#7628d9);
+ border:1px solid #6beaff;border-radius:10px;padding:15px 28px;
+ font-size:15px;font-weight:bold;cursor:pointer;margin:10px;
+ box-shadow:0 0 22px #087bd966
+}
+button:hover{filter:brightness(1.3)}
+.small{font-size:12px;color:#9bbbd8;line-height:2}
+#controls{
+ position:absolute;bottom:15px;width:100%;display:flex;
+ justify-content:space-between;padding:0 20px;pointer-events:none
+}
+#controls button{pointer-events:auto;opacity:.65;padding:13px 22px}
+#footer{position:absolute;bottom:8px;left:0;width:100%;text-align:center;
+ font-size:10px;letter-spacing:2px;color:#77cde9;pointer-events:none}
+@media(min-width:700px){#controls{display:none}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="canvas"></canvas>
+
+<div id="hud">
+ <div class="stat">DYSTANS<strong id="score">0 m</strong></div>
+ <div class="stat">REKORD<strong id="best">0 m</strong></div>
+ <div class="stat">PRĘDKOŚĆ<strong id="speed">1.0x</strong></div>
+ <div class="stat">POZIOM<strong id="level">1</strong></div>
+</div>
+<div id="progress"><div id="progressbar"></div></div>
+
+<div id="loading" class="overlay">
+ <div style="font-size:65px">🌌</div>
+ <div class="subtitle">INITIALIZING GALAXY</div>
+ <h1>SPACE GAME</h1>
+ <div style="width:220px;height:5px;background:#253550;margin:25px">
+ <div id="loadbar" style="height:100%;width:0;background:#00eaff;box-shadow:0 0 15px cyan"></div>
+ </div>
+ <p class="small">ŁADOWANIE SILNIKA KOSMICZNEGO...</p>
+ <br>
+ <p>GRA STWORZONA PRZEZ <b>GM STUDIO</b></p>
+ <p class="small">MIŁEJ ROZGRYWKI 🚀</p>
+</div>
+
+<div id="menu" class="overlay hidden">
+ <div style="font-size:65px">🚀</div>
+ <p class="subtitle">GM STUDIO PRESENTS</p>
+ <h1>SPACE GAME</h1>
+ <p style="margin:20px;max-width:350px;line-height:1.6">
+ Przemierzaj galaktykę, unikaj asteroid i kosmitów.
+ Im dalej lecisz, tym szybciej porusza się kosmos!
+ </p>
+ <button onclick="startGame()">▶ ROZPOCZNIJ GRĘ</button>
+ <p class="small">STEROWANIE: ← → LUB A / D</p>
+ <p class="small">GRA STWORZONA PRZEZ GM STUDIO</p>
+ <b style="color:#75f5ff;margin-top:8px">MIŁEJ ROZGRYWKI!</b>
+</div>
+
+<div id="gameover" class="overlay hidden">
+ <div style="font-size:65px">💥</div>
+ <h1 style="color:#ff667d">KONIEC GRY</h1>
+ <p style="margin:20px">Twój wynik: <b id="finalscore">0</b> m</p>
+ <p id="recordmessage" class="small"></p>
+ <button onclick="startGame()">↻ ZAGRAJ PONOWNIE</button>
+ <p class="small">GM STUDIO</p>
+</div>
+
+<div id="pause" class="overlay hidden">
+ <h1>PAUZA</h1>
+ <button onclick="resumeGame()">▶ WZNÓW GRĘ</button>
+ <button onclick="startGame()">↻ RESTART</button>
+</div>
+
+<div id="controls">
+ <button onclick="move(-1)">◀ LEWO</button>
+ <button onclick="move(1)">PRAWO ▶</button>
+</div>
+<div id="footer">GRA STWORZONA PRZEZ GM STUDIO</div>
+</div>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+let W,H;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=innerWidth;H=innerHeight;
+}
+addEventListener("resize",resize);
+resize();
+
+// AUDIO
+let audio;
+function initAudio(){
+ if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==="suspended")audio.resume();
+}
+function sound(freq,duration=.12,type="sine",volume=.04){
+ if(!audio)return;
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,audio.currentTime);
+ gain.gain.setValueAtTime(volume,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+ osc.connect(gain);gain.connect(audio.destination);
+ osc.start();osc.stop(audio.currentTime+duration);
+}
+function explosionSound(){
+ sound(100,.5,"sawtooth",.1);
+ sound(65,.7,"triangle",.1);
+}
+
+// GAME DATA
+let state="loading";
+let score=0,best=0,speed=1,level=1;
+let lane=1;
+let obstacles=[];
+let stars=[];
+let particles=[];
+let spawnTimer=0;
+let lastTime=0;
+let animationId;
+let newRecord=false;
+
+try{
+ best=Number(localStorage.getItem("gm_best")||0);
+}catch(e){}
+document.getElementById("best").textContent=best+" m";
+
+function laneX(n){return W*(.25+n*.25)}
+
+function initStars(){
+ stars=Array.from({length:140},()=>({
+  x:Math.random()*W,y:Math.random()*H,
+  size:Math.random()*2+.3,
+  speed:Math.random()*1.5+.3
+ }));
+}
+initStars();
+
+function background(dt){
+ const bg=ctx.createRadialGradient(W/2,H*.4,0,W/2,H*.4,H);
+ bg.addColorStop(0,"#172859");
+ bg.addColorStop(.55,"#080f29");
+ bg.addColorStop(1,"#01030a");
+ ctx.fillStyle=bg;
+ ctx.fillRect(0,0,W,H);
+
+ // STARS
+ stars.forEach(s=>{
+  s.y+=s.speed*dt*speed*65;
+  if(s.y>H){s.y=0;s.x=Math.random()*W}
+  ctx.globalAlpha=.3+s.size/3;
+  ctx.fillStyle="#a5eaff";
+  ctx.fillRect(s.x,s.y,s.size,s.size*2);
+ });
+ ctx.globalAlpha=1;
+
+ // NEBULA
+ for(let i=0;i<5;i++){
+  ctx.beginPath();
+  ctx.fillStyle=i%2?"#743bff08":"#00dfff09";
+  ctx.arc(W*(.1+i*.2),H*.3,100+i*30,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // THREE LANES
+ ctx.strokeStyle="#2672bb";
+ ctx.lineWidth=1;
+ for(let i=0;i<4;i++){
+  let x=W*(.125+i*.25);
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
+ }
+ ctx.strokeStyle="#22dfff";
+ ctx.globalAlpha=.2;
+ ctx.lineWidth=3;
+ ctx.strokeRect(W*.125,0,W*.75,H);
+ ctx.globalAlpha=1;
+}
+
+// PLAYER SHIP
+function drawShip(x,y){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.shadowColor="#00eaff";
+ ctx.shadowBlur=25;
+
+ // WINGS
+ ctx.fillStyle="#174a86";
+ ctx.strokeStyle="#66f7ff";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(0,-29);
+ ctx.lineTo(22,18);
+ ctx.lineTo(7,12);
+ ctx.lineTo(0,23);
+ ctx.lineTo(-7,12);
+ ctx.lineTo(-22,18);
+ ctx.closePath();
+ ctx.fill();ctx.stroke();
+
+ // COCKPIT
+ ctx.fillStyle="#a5ffff";
+ ctx.beginPath();
+ ctx.ellipse(0,-8,5,12,0,0,Math.PI*2);
+ ctx.fill();
+
+ // ENGINE
+ ctx.shadowColor="#ff9b32";
+ ctx.fillStyle="#ff9b32";
+ ctx.beginPath();
+ ctx.moveTo(-7,15);
+ ctx.lineTo(0,34+Math.random()*8);
+ ctx.lineTo(7,15);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+// OBSTACLES
+function spawnObstacle(){
+ let laneNumber=Math.floor(Math.random()*3);
+ let types=["asteroid","asteroid","alien","portal"];
+ let type=types[Math.floor(Math.random()*types.length)];
+
+ obstacles.push({
+  x:laneX(laneNumber),
+  y:-60,
+  lane:laneNumber,
+  type:type,
+  size:type==="portal"?23:22+Math.random()*9,
+  rotation:Math.random()*6,
+  seed:Math.random()*100
+ });
+
+ // TWO OBSTACLES AT ONCE
+ if(score>200&&Math.random()<.2){
+  let second=(laneNumber+1+Math.floor(Math.random()*2))%3;
+  obstacles.push({
+   x:laneX(second),y:-140,lane:second,
+   type:"asteroid",size:22,rotation:0,seed:1
+  });
+ }
+}
+
+function drawObstacle(o){
+ ctx.save();
+ ctx.translate(o.x,o.y);
+ ctx.rotate(o.rotation);
+
+ if(o.type==="asteroid"){
+  ctx.shadowColor="#ff663c";
+  ctx.shadowBlur=20;
+  ctx.fillStyle="#75444c";
+  ctx.strokeStyle="#ffae83";
+  ctx.lineWidth=2;
+
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+   let a=i*Math.PI*2/10;
+   let r=o.size*(.75+Math.sin(i*12+o.seed)*.25);
+   if(i===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+   else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+  }
+  ctx.closePath();ctx.fill();ctx.stroke();
+
+  ctx.fillStyle="#d78a72";
+  ctx.beginPath();ctx.arc(-5,-5,5,0,7);ctx.fill();
+ }
+
+ if(o.type==="alien"){
+  ctx.shadowColor="#8aff40";
+  ctx.shadowBlur=25;
+  ctx.fillStyle="#66d956";
+  ctx.strokeStyle="#caff9a";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.ellipse(0,0,o.size*.85,o.size,0,0,7);
+  ctx.fill();ctx.stroke();
+
+  ctx.fillStyle="#07121e";
+  ctx.beginPath();
+  ctx.ellipse(-7,-3,4,8,-.3,0,7);
+  ctx.ellipse(7,-3,4,8,.3,0,7);
+  ctx.fill();
+
+  ctx.fillStyle="white";
+  ctx.fillRect(-8,-5,3,3);
+  ctx.fillRect(6,-5,3,3);
+ }
+
+ if(o.type==="portal"){
+  ctx.shadowColor="#d44cff";
+  ctx.shadowBlur=25;
+  ctx.strokeStyle="#d44cff";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.ellipse(0,0,o.size,o.size*1.5,0,0,7);
+  ctx.stroke();
+  ctx.strokeStyle="#68eaff";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.ellipse(0,0,o.size*.6,o.size,0,0,7);
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+// PARTICLES
+function burst(x,y){
+ for(let i=0;i<35;i++){
+  particles.push({
+   x,y,
+   vx:(Math.random()-.5)*350,
+   vy:(Math.random()-.5)*350,
+   life:.5+Math.random()*.7,
+   color:Math.random()>.5?"#00eaff":"#ff663c"
+  });
+ }
+}
+function drawParticles(dt){
+ particles.forEach(p=>{
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  p.life-=dt;
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;
+  ctx.fillRect(p.x,p.y,5,5);
+ });
+ particles=particles.filter(p=>p.life>0);
+ ctx.globalAlpha=1;
+}
+
+// MOVEMENT
+function move(direction){
+ if(state!=="playing")return;
+ let old=lane;
+ lane=Math.max(0,Math.min(2,lane+direction));
+ if(old!==lane)sound(300+lane*120,.1,"sine");
+}
+addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+ if(e.repeat)return;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")move(-1);
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")move(1);
+ if(e.key==="Escape"&&state==="playing")pauseGame();
+ if(e.key===" "&&state==="paused")resumeGame();
+});
+
+// TOUCH CONTROLS
+let touchStart=null;
+canvas.addEventListener("touchstart",e=>{
+ touchStart=e.touches[0].clientX;
+},{passive:true});
+canvas.addEventListener("touchend",e=>{
+ if(touchStart===null)return;
+ let dx=e.changedTouches[0].clientX-touchStart;
+ if(Math.abs(dx)>25)move(dx>0?1:-1);
+ touchStart=null;
+},{passive:true});
+
+// START GAME
+function startGame(){
+ initAudio();
+ score=0;speed=1;level=1;
+ lane=1;obstacles=[];particles=[];
+ spawnTimer=.5;
+ state="playing";
+ document.getElementById("menu").classList.add("hidden");
+ document.getElementById("gameover").classList.add("hidden");
+ document.getElementById("pause").classList.add("hidden");
+ sound(600,.2,"triangle");
+}
+
+function pauseGame(){
+ if(state!=="playing")return;
+ state="paused";
+ document.getElementById("pause").classList.remove("hidden");
+}
+function resumeGame(){
+ state="playing";
+ lastTime=performance.now();
+ document.getElementById("pause").classList.add("hidden");
+}
+
+// GAME OVER
+function gameOver(){
+ if(state!=="playing")return;
+ state="over";
+ burst(laneX(lane),H-80);
+ explosionSound();
+
+ newRecord=Math.floor(score)>best;
+ if(newRecord){
+  best=Math.floor(score);
+  try{localStorage.setItem("gm_best",best)}catch(e){}
+ }
+ document.getElementById("best").textContent=best+" m";
+ document.getElementById("finalscore").textContent=Math.floor(score);
+ document.getElementById("recordmessage").textContent=
+ newRecord?"🏆 NOWY REKORD! GRATULACJE!":"Spróbuj pobić swój rekord!";
+ document.getElementById("gameover").classList.remove("hidden");
+}
+
+// HUD
+function updateHUD(){
+ document.getElementById("score").textContent=Math.floor(score)+" m";
+ document.getElementById("speed").textContent=speed.toFixed(1)+"x";
+ document.getElementById("level").textContent=level;
+ document.getElementById("progressbar").style.width=(score%300)/3+"%";
+}
+
+// MAIN LOOP
+function update(dt){
+ background(dt);
+
+ if(state==="playing"){
+  // SPEED INCREASE
+  speed=Math.min(4,1+score/450);
+  level=1+Math.floor(score/300);
+  score+=dt*12*speed;
+
+  // SPAWNING
+  spawnTimer-=dt;
+  if(spawnTimer<=0){
+   spawnObstacle();
+   spawnTimer=Math.max(.3,1.05/speed);
+  }
+
+  let playerY=H-90;
+
+  obstacles.forEach(o=>{
+   o.y+=dt*220*speed;
+   o.rotation+=dt*1.5;
+
+   // COLLISION
+   if(o.lane===lane&&Math.abs(o.y-playerY)<35){
+    gameOver();
+   }
+  });
+
+  obstacles=obstacles.filter(o=>o.y<H+70);
+  updateHUD();
+ }
+
+ obstacles.forEach(drawObstacle);
+ if(state!=="over")drawShip(laneX(lane),H-90);
+ drawParticles(dt);
+
+ if(state==="menu"||state==="loading"){
+  drawShip(W/2,H*.7);
+ }
+}
+
+function loop(time){
+ let dt=Math.min((time-lastTime)/1000,.04);
+ if(!lastTime)dt=0;
+ lastTime=time;
+ update(dt);
+ animationId=requestAnimationFrame(loop);
+}
+
+// LOADING SCREEN
+let load=0;
+let loadingTimer=setInterval(()=>{
+ load+=Math.random()*15+10;
+ document.getElementById("loadbar").style.width=Math.min(load,100)+"%";
+ if(load>=100){
+  clearInterval(loadingTimer);
+  state="menu";
+  document.getElementById("loading").classList.add("hidden");
+  document.getElementById("menu").classList.remove("hidden");
+ }
+},180);
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
