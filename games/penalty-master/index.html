@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PENALTY MASTER - GM STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06101e;color:white;font-family:Arial;overflow:hidden}
+#game{height:100vh;position:relative;background:#102e24}
+canvas{width:100%;height:100%;display:block;cursor:crosshair}
+#hud{position:absolute;top:12px;width:100%;display:flex;justify-content:space-around;text-align:center;pointer-events:none}
+.stat{font-size:11px;color:#a8eaff}
+.stat b{display:block;font-size:22px;color:white;margin-top:4px}
+.overlay{position:absolute;inset:0;background:#06101eea;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;z-index:5}
+.hidden{display:none!important}
+#loading .load-track{width:min(280px,75vw);height:8px;background:#24364b;border:1px solid #70edff;margin:20px auto;overflow:hidden}
+#loading .load-fill{height:100%;width:0;background:#70edff;box-shadow:0 0 14px #00cfff;animation:loadbar 1.5s ease forwards}
+@keyframes loadbar{to{width:100%}}
+h1{font-size:clamp(35px,8vw,60px);color:#70edff;text-shadow:0 0 25px #008cff}
+button{background:linear-gradient(110deg,#087bd8,#6934c9);border:1px solid #7aeaff;color:white;padding:13px 20px;border-radius:10px;font-weight:bold;cursor:pointer;margin:5px}
+#tip{position:absolute;top:75px;width:100%;text-align:center;font-size:12px;pointer-events:none;text-shadow:0 0 8px black}
+#footer{position:absolute;bottom:8px;width:100%;text-align:center;font-size:10px;letter-spacing:2px;color:#9beaff;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="canvas"></canvas>
+
+<div id="hud">
+ <div class="stat">GOLE<b id="goals">0</b></div>
+ <div class="stat">OBRONY<b id="saves">0</b></div>
+ <div class="stat">PUNKTY<b id="points">0</b></div>
+ <div class="stat">STRZAŁ<b id="round">1/5</b></div>
+</div>
+
+<div id="tip">WYBIERZ MIEJSCE STRZAŁU</div>
+<div id="footer">GRA STWORZONA PRZEZ GM STUDIO</div>
+
+<div class="overlay" id="loading">
+ <div style="font-size:65px">🕹️</div>
+ <p style="color:#a8eaff;letter-spacing:3px">GM STUDIO ARCADE</p>
+ <h1 style="font-size:clamp(28px,7vw,48px)">PENALTY MASTER</h1>
+ <div class="load-track"><div class="load-fill"></div></div>
+ <p style="color:#a8eaff">GRA ZROBIONA PRZEZ GM STUDIO</p>
+ <p style="font-size:12px;color:#a6cde9;margin-top:12px">PRZYGOTOWYWANIE BOISKA...</p>
+</div>
+
+<div class="overlay hidden" id="menu">
+ <div style="font-size:65px">⚽</div>
+ <h1>PENALTY MASTER</h1>
+ <p>Pokonaj bramkarza i zostań mistrzem rzutów karnych!</p>
+ <p style="color:#a6cde9">Celuj myszką w bramkę i kliknij, aby strzelić.</p>
+ <button onclick="startGame()">⚽ ROZPOCZNIJ MECZ</button>
+ <p style="font-size:12px;color:#a8eaff">GM STUDIO • MIŁEJ ROZGRYWKI!</p>
+</div>
+
+<div class="overlay hidden" id="result">
+ <div style="font-size:60px" id="resultIcon">🏆</div>
+ <h1 id="resultTitle">KONIEC MECZU</h1>
+ <h2 id="resultScore">0 / 5 GOLI</h2>
+ <p id="resultMessage"></p>
+ <button onclick="startGame()">↻ ZAGRAJ PONOWNIE</button>
+</div>
+</div>
+
+<script>
+(()=>{
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+let W,H,dpr;
+
+function resize(){
+ dpr=Math.min(devicePixelRatio||1,2);
+ W=innerWidth;H=innerHeight;
+ canvas.width=W*dpr;canvas.height=H*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener("resize",resize);
+resize();
+
+let audio=null;
+let soundOn=true;
+
+function initAudio(){
+ if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+ audio.resume();
+}
+
+function beep(f=400,d=.15,type="sine",v=.04){
+ if(!audio||!soundOn)return;
+ let o=audio.createOscillator(),g=audio.createGain();
+ o.type=type;
+ o.frequency.value=f;
+ g.gain.setValueAtTime(v,audio.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);
+ o.connect(g);
+ g.connect(audio.destination);
+ o.start();
+ o.stop(audio.currentTime+d);
+}
+
+function crowd(){
+ beep(280,.4,"sawtooth",.025);
+ beep(420,.5,"triangle",.04);
+}
+
+let goals=0,saves=0,points=0,round=0;
+let state="loading";
+let particles=[];
+let shot=null;
+let ball={x:.5,y:.83};
+let keeper={x:.5,y:.30,pose:"idle",rotation:0,scale:1};
+let crowdPeople=[];
+let time=0;
+
+function field(){
+ let sky=ctx.createLinearGradient(0,0,0,H*.43);
+ sky.addColorStop(0,"#07172e");
+ sky.addColorStop(1,"#42536a");
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,W,H*.43);
+
+ // Stadionowe reflektory
+ for(let x of [.08,.92]){
+  let g=ctx.createRadialGradient(W*x,H*.07,2,W*x,H*.07,130);
+  g.addColorStop(0,"#ffffffaa");
+  g.addColorStop(1,"#ffffff00");
+  ctx.fillStyle=g;
+  ctx.fillRect(W*x-130,0,260,180);
+  ctx.fillStyle="#fff";
+  ctx.font="25px Arial";
+  ctx.fillText("✦",W*x-10,H*.08);
+ }
+
+ // Trybuny
+ ctx.fillStyle="#192c45";
+ ctx.fillRect(0,H*.13,W,H*.23);
+ crowdPeople.forEach(p=>{
+  ctx.fillStyle=p.color;
+  ctx.fillRect(p.x,p.y,3,4);
+ });
+
+ ctx.fillStyle="#d6b74e";
+ ctx.fillRect(0,H*.35,W,3);
+
+ // Murawa
+ let grass=ctx.createLinearGradient(0,H*.38,0,H);
+ grass.addColorStop(0,"#267747");
+ grass.addColorStop(1,"#0b3824");
+ ctx.fillStyle=grass;
+ ctx.fillRect(0,H*.38,W,H);
+
+ for(let i=0;i<8;i++){
+  ctx.fillStyle=i%2?"#ffffff08":"#00000009";
+  ctx.fillRect(0,H*.38+i*H*.08,W,H*.08);
+ }
+
+ // Linie boiska
+ ctx.strokeStyle="#ffffffaa";
+ ctx.lineWidth=2;
+ ctx.strokeRect(W*.08,H*.4,W*.84,H*.6);
+ ctx.strokeRect(W*.18,H*.4,W*.64,H*.33);
+ ctx.strokeRect(W*.34,H*.4,W*.32,H*.15);
+ ctx.beginPath();
+ ctx.arc(W*.5,H*.75,W*.24,Math.PI,0);
+ ctx.stroke();
+
+ // Bramka
+ const gx=W*.20,gy=H*.13,gw=W*.60,gh=H*.32;
+ ctx.fillStyle="#ffffff12";
+ ctx.fillRect(gx,gy,gw,gh);
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=5;
+ ctx.strokeRect(gx,gy,gw,gh);
+ ctx.lineWidth=1;
+ ctx.strokeStyle="#ffffff55";
+
+ for(let i=1;i<13;i++){
+  ctx.beginPath();
+  ctx.moveTo(gx+gw*i/13,gy);
+  ctx.lineTo(gx+gw*i/13,gy+gh);
+  ctx.stroke();
+ }
+
+ for(let i=1;i<8;i++){
+  ctx.beginPath();
+  ctx.moveTo(gx,gy+gh*i/8);
+  ctx.lineTo(gx+gw,gy+gh*i/8);
+  ctx.stroke();
+ }
+}
+
+function drawKeeper(){
+ let x=keeper.x*W;
+ let y=H*(.13+keeper.y*.32);
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(keeper.rotation);
+
+ let diving=keeper.pose==="left"||keeper.pose==="right";
+ ctx.scale(keeper.scale,keeper.scale);
+
+ // Cień
+ ctx.fillStyle="#0006";
+ ctx.beginPath();
+ ctx.ellipse(0,27,30,8,0,0,7);
+ ctx.fill();
+
+ // Nogi
+ ctx.lineCap="round";
+ ctx.strokeStyle="#e9b88c";
+ ctx.lineWidth=9;
+ ctx.beginPath();
+ ctx.moveTo(-7,13);
+ ctx.lineTo(-14,35);
+ ctx.moveTo(7,13);
+ ctx.lineTo(14,35);
+ ctx.stroke();
+
+ // Buty
+ ctx.strokeStyle="#111d31";
+ ctx.lineWidth=8;
+ ctx.beginPath();
+ ctx.moveTo(-14,35);
+ ctx.lineTo(-20,36);
+ ctx.moveTo(14,35);
+ ctx.lineTo(20,36);
+ ctx.stroke();
+
+ // Ręce
+ ctx.strokeStyle="#e8b88b";
+ ctx.lineWidth=9;
+ ctx.beginPath();
+
+ if(diving){
+  let side=keeper.pose==="left"?-1:1;
+  ctx.moveTo(-8,-9);
+  ctx.lineTo(side*42,-16);
+  ctx.moveTo(8,-9);
+  ctx.lineTo(side*35,12);
+ }else{
+  ctx.moveTo(-8,-9);
+  ctx.lineTo(-34,-20);
+  ctx.moveTo(8,-9);
+  ctx.lineTo(34,-20);
+ }
+ ctx.stroke();
+
+ // Rękawice
+ ctx.fillStyle="#ffdf36";
+ ctx.beginPath();
+
+ if(diving){
+  let side=keeper.pose==="left"?-1:1;
+  ctx.arc(side*42,-16,10,0,7);
+  ctx.arc(side*35,12,9,0,7);
+ }else{
+  ctx.arc(-34,-20,9,0,7);
+  ctx.arc(34,-20,9,0,7);
+ }
+ ctx.fill();
+
+ // Koszulka
+ ctx.fillStyle="#e82f46";
+ ctx.strokeStyle="#ff9eae";
+ ctx.lineWidth=1;
+ ctx.beginPath();
+ ctx.roundRect(-15,-18,30,34,6);
+ ctx.fill();
+ ctx.stroke();
+
+ // Numer
+ ctx.fillStyle="white";
+ ctx.font="bold 12px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("1",0,3);
+
+ // Głowa
+ ctx.fillStyle="#e6b88c";
+ ctx.beginPath();
+ ctx.arc(0,-29,11,0,7);
+ ctx.fill();
+
+ ctx.fillStyle="#25202a";
+ ctx.beginPath();
+ ctx.arc(0,-34,11,Math.PI,0);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+function drawBall(x,y,r=13){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.shadowColor="#fff";
+ ctx.shadowBlur=12;
+ ctx.fillStyle="white";
+ ctx.beginPath();
+ ctx.arc(0,0,r,0,7);
+ ctx.fill();
+
+ ctx.strokeStyle="#172334";
+ ctx.lineWidth=1.5;
+ ctx.beginPath();
+ ctx.arc(0,0,r*.5,0,7);
+ ctx.stroke();
+
+ for(let i=0;i<5;i++){
+  let a=i*1.256;
+  ctx.fillStyle="#172334";
+  ctx.beginPath();
+  ctx.arc(Math.cos(a)*r*.58,Math.sin(a)*r*.58,r*.17,0,7);
+  ctx.fill();
+ }
+ ctx.restore();
+}
+
+function drawParticles(dt){
+ particles.forEach(p=>{
+  p.x+=p.vx*dt;
+  p.y+=p.vy*dt;
+  p.life-=dt;
+  ctx.globalAlpha=Math.max(0,p.life);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.size,0,7);
+  ctx.fill();
+ });
+ particles=particles.filter(p=>p.life>0);
+ ctx.globalAlpha=1;
+}
+
+function burst(x,y,color){
+ for(let i=0;i<35;i++){
+  particles.push({
+   x,y,
+   vx:(Math.random()-.5)*250,
+   vy:(Math.random()-.5)*250,
+   life:.8,
+   size:2+Math.random()*4,
+   color
+  });
+ }
+}
+
+function updateHUD(){
+ document.getElementById("goals").textContent=goals;
+ document.getElementById("saves").textContent=saves;
+ document.getElementById("points").textContent=points;
+ document.getElementById("round").textContent=Math.min(round+1,5)+"/5";
+}
+
+function startGame(){
+ initAudio();
+ goals=0;
+ saves=0;
+ points=0;
+ round=0;
+ keeper={x:.5,y:.30,pose:"idle",rotation:0,scale:1};
+ ball={x:.5,y:.83};
+ shot=null;
+ particles=[];
+ state="aim";
+
+ document.getElementById("menu").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("tip").textContent="WYBIERZ MIEJSCE STRZAŁU";
+
+ updateHUD();
+ beep(650,.2,"triangle");
+}
+
+// Udostępniamy funkcję przyciskom HTML.
+window.startGame=startGame;
+
+function shoot(nx,ny){
+ if(state!=="aim")return;
+ initAudio();
+
+ // Ograniczenia bramki
+ nx=Math.max(.22,Math.min(.78,nx));
+ ny=Math.max(.14,Math.min(.43,ny));
+
+ // Precyzja
+ nx+=(Math.random()-.5)*.035;
+ ny+=(Math.random()-.5)*.025;
+
+ let miss=Math.random()<.07;
+
+ // Bramkarz przewiduje kierunek
+ let dives=Math.random()<(.48+Math.min(round*.025,.12));
+ let targetX;
+ let targetY;
+
+ if(dives){
+  targetX=nx+(Math.random()-.5)*.20;
+  targetY=.30;
+ }else{
+  targetX=Math.random()<.5?.22:.78;
+  targetY=.30;
+ }
+
+ let side=targetX<nx?"right":targetX>nx?"left":"idle";
+
+ shot={
+  t:0,duration:.72,
+  x:nx,y:ny,
+  startX:.5,startY:.83,
+  miss:miss,
+  keeperX:Math.max(.05,Math.min(.95,targetX)),
+  keeperY:targetY,
+  keeperSide:side,
+  diving:dives
+ };
+
+ state="shot";
+ keeper.pose=side;
+ keeper.scale=1.05;
+ document.getElementById("tip").textContent="⚽ BRAMKARZ REAGUJE!";
+ beep(110,.16,"triangle",.09);
+}
+
+function finishShot(){
+ let s=shot;
+ let keeperNear=Math.abs(s.x-s.keeperX)<.115&&Math.abs(s.y-.30)<.16;
+
+ let goal=!s.miss&&!keeperNear&&s.x>.22&&s.x<.78&&s.y>.13&&s.y<.45;
+ let post=!s.miss&&!goal&&s.x>.18&&s.x<.82;
+
+ if(goal){
+  goals++;
+  points+=100;
+  document.getElementById("tip").textContent="⚽ GOOOOOL!!!";
+  crowd();
+  burst(W*s.x,H*s.y,"#ffe348");
+ }else if(post){
+  saves++;
+  document.getElementById("tip").textContent="💥 SŁUPEK!";
+  beep(180,.3,"square");
+  burst(W*s.x,H*s.y,"#fff");
+ }else{
+  saves++;
+  document.getElementById("tip").textContent="🧤 BRAMKARZ BRONI!";
+  beep(220,.3,"sawtooth");
+  burst(W*s.x,H*s.y,"#47dfff");
+ }
+
+ shot=null;
+ state="resultShot";
+ round++;
+ updateHUD();
+
+ setTimeout(()=>{
+  if(round>=5)endMatch();
+  else{
+   state="aim";
+   keeper={x:.5,y:.30,pose:"idle",rotation:0,scale:1};
+   ball={x:.5,y:.83};
+   document.getElementById("tip").textContent="KOLEJNY STRZAŁ - WYBIERZ CEL!";
+  }
+ },1100);
+}
+
+function endMatch(){
+ state="end";
+ document.getElementById("resultIcon").textContent=goals>=4?"🏆":"⚽";
+ document.getElementById("resultTitle").textContent=goals>=4?"MISTRZ KARNYCH!":goals>=2?"DOBRY MECZ!":"KONIEC MECZU";
+ document.getElementById("resultScore").textContent=goals+" / 5 GOLI";
+ document.getElementById("resultMessage").textContent=goals>=4?"NIESAMOWITY WYNIK! JESTEŚ LEGENDĄ!":goals>=2?"Dobra robota! Trenuj dalej!":"Nie poddawaj się! Następnym razem będzie lepiej!";
+ document.getElementById("result").classList.remove("hidden");
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ if(state!=="aim")return;
+ let r=canvas.getBoundingClientRect();
+ let x=(e.clientX-r.left)/r.width;
+ let y=(e.clientY-r.top)/r.height;
+ if(y<.46&&x>.15&&x<.85)shoot(x,y);
+});
+
+function animate(t){
+ let dt=Math.min(.04,(t-time)/1000||0);
+ time=t;
+
+ if(state==="shot"&&shot){
+  shot.t+=dt/shot.duration;
+  let k=Math.min(1,shot.t);
+  let ease=1-Math.pow(1-k,2);
+
+  ball.x=shot.startX+(shot.x-shot.startX)*ease;
+  ball.y=shot.startY+(shot.y-shot.startY)*ease;
+
+  keeper.x=.5+(shot.keeperX-.5)*Math.min(1,k*2);
+  keeper.y=.30+(shot.keeperY-.30)*Math.min(1,k*2);
+
+  if(k>.12){
+   keeper.pose=shot.keeperSide;
+   keeper.rotation=(shot.keeperSide==="left"?-.45:shot.keeperSide==="right"?.45:0)*Math.min(1,k*2);
+  }
+
+  if(k>=1)finishShot();
+ }
+
+ ctx.clearRect(0,0,W,H);
+ field();
+ drawKeeper();
+
+ let radius=state==="shot"?Math.max(5,13-shot.t*7):13;
+ drawBall(ball.x*W,ball.y*H,radius);
+
+ drawParticles(dt);
+ requestAnimationFrame(animate);
+}
+
+crowdPeople=Array.from({length:250},()=>({
+ x:Math.random()*W,
+ y:H*.14+Math.random()*H*.19,
+ color:["#fff","#ffce55","#54caff","#ed627d","#8de9a4"][Math.floor(Math.random()*5)]
+}));
+
+animate(0);
+
+// Ekran startowy — po krótkim ładowaniu pokazujemy menu gry.
+setTimeout(()=>{
+ const loading=document.getElementById("loading");
+ if(loading)loading.classList.add("hidden");
+ state="menu";
+},1700);
+
+})();
+</script>
+</body>
+</html>
