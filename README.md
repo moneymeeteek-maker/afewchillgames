@@ -1,4 +1,4 @@
-# GM STUDIO — Retro Game Zone
+# GM STUDIOS — Retro Game Zone
 
 ## Zawartość
 - `index.html` — strona główna z katalogiem gier
