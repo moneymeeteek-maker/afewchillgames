@@ -3,86 +3,109 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GM STUDIO — RETRO ARCADE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GM STUDIO — PIXEL ARCADE</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root{
+ --bg:#10091d;--panel:#1b1030;--panel2:#24153d;
+ --purple:#9b5cff;--pink:#ed55d8;--cyan:#54eaff;
+ --gold:#ffe66d;--text:#eee5ff;--muted:#a99ac5;
+}
 *{box-sizing:border-box}
-:root{--cyan:#4df6ff;--pink:#ff4fd8;--gold:#ffe66d}
 body{
- margin:0;min-height:100vh;
- background:radial-gradient(ellipse at 50% 0%,#25245b 0%,#10132e 48%,#070916 100%);
- color:#fff;font-family:Arial,sans-serif
+ margin:0;min-height:100vh;background:
+ radial-gradient(ellipse at 50% 0%,#38205a 0%,#170e29 45%,#090611 100%);
+ color:var(--text);font-family:Arial,sans-serif;
 }
-button{
- font-weight:bold;cursor:pointer;color:white;
- background:linear-gradient(120deg,#087bd8,#7139c9);
- border:1px solid var(--cyan);padding:12px 17px;border-radius:8px;
- touch-action:manipulation
-}
-button:hover{filter:brightness(1.25);box-shadow:0 0 15px #4df6ff66}
-button:active{filter:brightness(1.4)}
-header{text-align:center;padding:25px 10px 10px}
+button{font:inherit;cursor:pointer;color:white}
+header{text-align:center;padding:35px 12px 15px}
 .logo{
- font-size:clamp(35px,8vw,65px);font-weight:1000;
- letter-spacing:5px;color:var(--cyan);
- text-shadow:0 0 12px #00d9ff,0 0 35px #007bff
+ font-family:'Press Start 2P',monospace;
+ font-size:clamp(22px,5vw,43px);line-height:1.6;
+ color:#d5a5ff;text-shadow:4px 4px #542c92,0 0 25px #a855ff;
 }
-.subtitle{color:#aab7ec;letter-spacing:4px;font-size:11px}
-#menu{width:min(1050px,94vw);margin:25px auto 55px}
-.section-title{text-align:center;color:var(--gold);letter-spacing:3px;margin:20px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.subtitle{
+ font-family:'Press Start 2P',monospace;font-size:9px;
+ letter-spacing:2px;color:#c5a5ed;margin-top:12px;line-height:2;
+}
+#menu{width:min(1120px,94vw);margin:25px auto 55px}
+.section-title{
+ text-align:center;font-family:'Press Start 2P',monospace;
+ color:var(--gold);font-size:13px;line-height:2.1;margin:30px 0;
+}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:18px}
 .game-card{
- position:relative;overflow:hidden;min-height:310px;padding:22px;
- border:1px solid #444d87;border-radius:15px;
- background:linear-gradient(145deg,#222653,#11152d 75%);
- box-shadow:0 12px 30px #0006;display:flex;flex-direction:column
+ position:relative;overflow:hidden;min-height:330px;
+ padding:20px;border:2px solid #55377c;
+ background:linear-gradient(145deg,#26163f,#160e27);
+ box-shadow:5px 5px 0 #090512;
+ display:flex;flex-direction:column;
 }
-.game-card:before{
- content:"";position:absolute;top:-80px;right:-60px;
- width:180px;height:180px;border-radius:50%;background:#4df6ff12
+.game-card:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff03 3px 4px);
 }
-.game-icon{font-size:65px;text-shadow:0 0 25px #4df6ff}
-.game-card h2{color:var(--gold);font-size:22px;margin:12px 0}
-.game-card p{color:#b9c2e9;font-size:13px;line-height:1.6;flex:1}
-.record{font-size:12px;color:#8eeeff;line-height:1.8;margin:8px 0}
-.game-card button{width:100%;margin-top:12px}
+.game-card:hover{border-color:var(--pink);transform:translateY(-3px)}
+.game-icon{
+ height:100px;display:grid;place-items:center;
+ font-size:65px;background:#10091d;border:1px solid #503275;
+ image-rendering:pixelated;
+}
+.game-card h2{
+ font-family:'Press Start 2P',monospace;font-size:12px;
+ color:var(--gold);line-height:1.9;margin:17px 0 8px;
+}
+.game-card p{color:#c3b4dc;font-size:13px;line-height:1.7;flex:1}
+.record{font-size:11px;color:var(--cyan);line-height:2;margin:8px 0}
+.pixel-btn{
+ border:2px solid #d5a5ff;background:#6035a0;
+ box-shadow:4px 4px 0 #090512;
+ padding:13px 15px;font-weight:bold;
+}
+.pixel-btn:hover{background:#874ac9;box-shadow:4px 4px 0 #090512,0 0 15px #a855ff}
+.pixel-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #090512}
 #arcade{display:none;width:min(1000px,97vw);margin:15px auto 35px}
 .topbar{
  display:flex;align-items:center;justify-content:space-between;
- gap:10px;flex-wrap:wrap;margin-bottom:12px
+ gap:10px;flex-wrap:wrap;margin-bottom:12px;
 }
-#gameName{font-weight:bold;color:var(--gold);letter-spacing:2px}
-#hud{display:flex;gap:7px;flex-wrap:wrap}
+#gameName{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--gold);line-height:2}
+#hud{display:flex;gap:6px;flex-wrap:wrap}
 .stat{
- background:#171c3c;border:1px solid #424c83;
- border-radius:7px;padding:7px 10px;font-size:11px;color:#aab8e9
+ background:#211336;border:1px solid #674493;
+ padding:8px;border-radius:3px;font-size:10px;color:#c9b8e4;
 }
-.stat b{font-size:16px;color:#fff;margin-left:5px}
+.stat b{font-size:14px;color:#fff;margin-left:5px}
 #screen{
- position:relative;border:2px solid var(--cyan);border-radius:12px;
- overflow:hidden;box-shadow:0 0 30px #00d9ff35;background:#080b1b
+ position:relative;border:3px solid #a65cff;
+ box-shadow:0 0 25px #963cff55,5px 5px 0 #090512;
+ background:#090611;overflow:hidden;
 }
-canvas{display:block;width:100%;height:auto;touch-action:none}
+canvas{display:block;width:100%;height:auto;touch-action:none;image-rendering:pixelated}
 #overlay{
- position:absolute;inset:0;background:#080b1dee;
+ position:absolute;inset:0;background:#10091ded;
  display:flex;align-items:center;justify-content:center;
- text-align:center;padding:20px;z-index:5
+ text-align:center;padding:20px;z-index:5;
 }
 #overlay.hidden{display:none}
 .panel{max-width:550px}
 .panel h1{
- font-size:clamp(28px,6vw,48px);color:var(--cyan);
- text-shadow:0 0 20px #00bfff;margin:12px
+ font-family:'Press Start 2P',monospace;color:#d5a5ff;
+ font-size:clamp(17px,4vw,30px);line-height:1.8;
+ text-shadow:3px 3px #542c92;
 }
-.panel p{color:#c3c9e8;line-height:1.6}
-.panel button{margin:5px}
-#controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:13px 0}
-#controls button{min-width:55px;min-height:44px;touch-action:none;user-select:none}
-#hint{text-align:center;color:#aab8e9;font-size:12px;min-height:22px}
-#footer{text-align:center;color:#8790c0;font-size:10px;letter-spacing:2px;padding:20px}
+.panel p{color:#d1c2e9;line-height:1.8;font-size:14px}
+.panel button{margin:6px}
+#controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:15px 0}
+#controls button{min-width:60px;min-height:48px;touch-action:none;user-select:none}
+#hint{text-align:center;color:#bba8da;font-size:12px;min-height:25px;line-height:1.8}
+#footer{text-align:center;color:#8c78aa;font-size:10px;letter-spacing:2px;padding:25px;line-height:2}
 @media(max-width:550px){
- .game-card{min-height:270px}
+ .game-card{min-height:285px}
  .topbar{justify-content:center}
+ .section-title{font-size:10px}
  .stat{padding:6px}
 }
 </style>
@@ -91,17 +114,17 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 
 <header>
  <div class="logo">GM STUDIO</div>
- <div class="subtitle">RETRO ARCADE • CLASSIC GAMES</div>
+ <div class="subtitle">★ PIXEL ARCADE ★ LEVEL UP YOUR GAME</div>
 </header>
 
 <main id="menu">
- <h2 class="section-title">WYBIERZ SWOJĄ GRĘ</h2>
+ <h2 class="section-title">— WYBIERZ SWOJĄ GRĘ —</h2>
  <div class="games" id="gameCards"></div>
 </main>
 
 <section id="arcade">
  <div class="topbar">
-  <button onclick="backToMenu()">← MENU</button>
+  <button class="pixel-btn" onclick="backToMenu()">← MENU</button>
   <div id="gameName">GAME</div>
   <div id="hud"></div>
  </div>
@@ -113,948 +136,588 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
  <div id="hint"></div>
 </section>
 
-<div id="footer">STRONA STWORZONA PRZEZ GM STUDIO ŻYCZYMY MIŁEJ ROZGRYWKI!</div>
+<div id="footer">© GM STUDIO • PIXEL ARCADE • HAVE FUN!</div>
 
 <script>
 "use strict";
 
-/* =========================================
-   GM STUDIO — USTAWIENIA I REKORDY
-========================================= */
-
 const $=id=>document.getElementById(id);
-const canvas=$("canvas");
-const ctx=canvas.getContext("2d");
+const canvas=$("canvas"),ctx=canvas.getContext("2d");
 const W=900,H=540;
+const CELL=30,COLS=30,ROWS=18;
 
 const definitions=[
- {
-  id:"snake",name:"NEON SNAKE",icon:"🐍",
-  desc:"Zbieraj neonowe owoce, rośnij i zdobywaj coraz więcej punktów. Uważaj na ściany i własny ogon.",
-  hint:"Strzałki / WASD lub przyciski na ekranie."
- },
- {
-  id:"brick",name:"BRICK BREAKER",icon:"🧱",
-  desc:"Rozbij wszystkie cegły, odbijając piłkę paletką. Masz trzy życia. Czy uda Ci się wyczyścić planszę?",
-  hint:"Mysz, dotyk, strzałki lub A/D."
- },
- {
-  id:"penalty",name:"PENALTY MASTER",icon:"⚽",
-  desc:"Pięć rzutów karnych. Celuj w bramkę, oszukaj bramkarza i zdobądź jak najwięcej goli.",
-  hint:"Kliknij lub dotknij wybrane miejsce w bramce."
- }
+ {id:"snake",name:"NEON SNAKE",icon:"🐍",desc:"Zbieraj owoce, rośnij i uważaj na własny ogon. Klasyczna gra w neonowym stylu.",hint:"Sterowanie: strzałki lub WASD."},
+ {id:"brick",name:"BRICK BREAKER",icon:"🧱",desc:"Rozbij wszystkie cegły piłką. Nie pozwól jej spaść! Masz trzy życia.",hint:"Sterowanie: mysz, dotyk lub strzałki."},
+ {id:"penalty",name:"PENALTY MASTER",icon:"⚽",desc:"Pięć rzutów karnych. Pokonaj bramkarza i zdobądź jak najwięcej goli.",hint:"Kliknij miejsce w bramce, w które chcesz strzelić."},
+ {id:"platform",name:"SUPER PIXEL WORLD",icon:"🍄",desc:"Platformowa przygoda! Skacz po platformach, zbieraj monety i unikaj przeciwników.",hint:"A/D lub strzałki — ruch. SPACJA / W / ↑ — skok."},
+ {id:"space",name:"SPACE RUNNER",icon:"🚀",desc:"Leć przez kosmos, omijaj asteroidy i zbieraj kryształy. Jak daleko dotrzesz?",hint:"Strzałki lub WASD — sterowanie statkiem."},
+ {id:"runner",name:"NEON RUNNER",icon:"🏃",desc:"Biegnij przez neonowe miasto! Zmieniaj tory, skacz i ślizgaj się pod przeszkodami.",hint:"← → zmiana toru, ↑ skok, ↓ ślizg. Na telefonie użyj przycisków."}
 ];
 
-let current=null;
-let game=null;
-let lastTime=0;
-let raf=0;
+let current=null,game=null,raf=0,lastTime=0;
 let keys={};
-let activePointers=new Set();
-
-function validRecord(r){
- return r&&typeof r==="object"&&
-  Number.isFinite(r.last)&&Number.isFinite(r.best)&&
-  Number.isFinite(r.plays)&&r.last>=0&&r.best>=0&&r.plays>=0;
-}
+let records=loadRecords();
 
 function loadRecords(){
  try{
   const raw=JSON.parse(localStorage.getItem("gmStudioRecords")||"{}");
-  if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
   const clean={};
   for(const g of definitions){
    const r=raw[g.id];
-   if(validRecord(r)){
-    clean[g.id]={
-     last:Math.floor(r.last),
-     best:Math.floor(r.best),
-     plays:Math.floor(r.plays)
-    };
+   if(r&&Number.isFinite(r.best)&&Number.isFinite(r.last)&&Number.isFinite(r.plays)){
+    clean[g.id]={best:Math.max(0,r.best),last:Math.max(0,r.last),plays:Math.max(0,r.plays)};
    }
   }
   return clean;
- }catch(e){
-  console.warn("Nie udało się odczytać rekordów",e);
-  return {};
- }
+ }catch(e){return {}}
 }
-
-let records=loadRecords();
-
+function recordFor(id){return records[id]||{best:0,last:0,plays:0}}
 function saveResult(id,score){
- if(!definitions.some(g=>g.id===id)||!Number.isFinite(score))return;
- score=Math.max(0,Math.floor(score));
-
- if(!records[id])records[id]={last:0,best:0,plays:0};
-
+ if(!records[id])records[id]={best:0,last:0,plays:0};
+ score=Math.max(0,Math.floor(score||0));
  records[id].last=score;
- records[id].best=Math.max(records[id].best,score);
+ records[id].best=Math.max(score,records[id].best);
  records[id].plays++;
-
- try{
-  localStorage.setItem("gmStudioRecords",JSON.stringify(records));
- }catch(e){
-  console.warn("Nie udało się zapisać wyniku",e);
- }
+ try{localStorage.setItem("gmStudioRecords",JSON.stringify(records))}catch(e){}
  renderCards();
 }
-
-function recordFor(id){
- return records[id]||{last:0,best:0,plays:0};
-}
-
 function renderCards(){
  $("gameCards").innerHTML=definitions.map(g=>{
   const r=recordFor(g.id);
-  return `
-   <article class="game-card">
-    <div class="game-icon">${g.icon}</div>
-    <h2>${g.name}</h2>
-    <p>${g.desc}</p>
-    <div class="record">
-     OSTATNI WYNIK: ${r.last}<br>
-     REKORD: ${r.best}<br>
-     ROZGRANE MECZE: ${r.plays}
-    </div>
-    <button onclick="startGame('${g.id}')">▶ ROZPOCZNIJ GRĘ</button>
-   </article>`;
+  return `<article class="game-card">
+   <div class="game-icon">${g.icon}</div>
+   <h2>${g.name}</h2><p>${g.desc}</p>
+   <div class="record">OSTATNI: ${r.last}<br>REKORD: ${r.best}<br>MECZE: ${r.plays}</div>
+   <button class="pixel-btn" onclick="startGame('${g.id}')">▶ GRAJ TERAZ</button>
+  </article>`;
  }).join("");
 }
 renderCards();
 
-/* =========================================
-   WSPÓLNE FUNKCJE
-========================================= */
-
 function rand(a,b){return a+Math.random()*(b-a)}
 function ri(a,b){return Math.floor(rand(a,b+1))}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-
-function rect(x,y,w,h,color){
- ctx.fillStyle=color;
- ctx.fillRect(x,y,w,h);
-}
-
-function circle(x,y,r,color){
- ctx.fillStyle=color;
- ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fill();
-}
-
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
 function label(t,x,y,size=20,color="#fff",align="center"){
- ctx.fillStyle=color;
- ctx.font=`bold ${size}px monospace`;
- ctx.textAlign=align;
- ctx.fillText(t,x,y);
+ ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(t,x,y);
 }
-
-function background(color="#080d20"){
- rect(0,0,W,H,color);
-}
-
+function bg(c="#10091d"){rect(0,0,W,H,c)}
 function hud(items){
- $("hud").innerHTML=items.map(([a,b])=>
-  `<div class="stat">${a}<b>${b}</b></div>`
- ).join("");
+ $("hud").innerHTML=items.map(([a,b])=>`<div class="stat">${a}<b>${b}</b></div>`).join("");
 }
-
 function controls(items){
- const root=$("controls");
- root.innerHTML=items.map(([id,name])=>
-  `<button type="button" data-action="${id}">${name}</button>`
- ).join("");
-
- root.querySelectorAll("button").forEach(btn=>{
-  const id=btn.dataset.action;
-  const key={
-   left:"ArrowLeft",right:"ArrowRight",
-   up:"ArrowUp",down:"ArrowDown",
-   jump:" ",fire:" "
-  }[id];
-
+ $("controls").innerHTML=items.map(([id,name])=>`<button class="pixel-btn" data-action="${id}">${name}</button>`).join("");
+ $("controls").querySelectorAll("button").forEach(btn=>{
+  let id=btn.dataset.action;
+  let key={left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown",jump:" ",slide:"ArrowDown"}[id];
   btn.addEventListener("pointerdown",e=>{
-   e.preventDefault();
-   btn.setPointerCapture(e.pointerId);
-   if(key){
-    keys[key]=true;
-    activePointers.add(e.pointerId);
-   }
+   e.preventDefault();btn.setPointerCapture(e.pointerId);
+   if(key)keys[key]=true;
    action(id);
   });
-
-  const release=e=>{
-   if(key)keys[key]=false;
-   activePointers.delete(e.pointerId);
-  };
-
+  const release=e=>{if(key)keys[key]=false};
   btn.addEventListener("pointerup",release);
   btn.addEventListener("pointercancel",release);
   btn.addEventListener("lostpointercapture",release);
  });
 }
-
-function overlay(title,description,buttonText="ZAGRAJ PONOWNIE"){
+function overlay(title,description){
  $("overlay").classList.remove("hidden");
- $("overlay").innerHTML=`
-  <div class="panel">
-   <div style="font-size:55px">🕹️</div>
-   <h1>${title}</h1>
-   <p>${description}</p>
-   <button onclick="restart()">↻ ${buttonText}</button>
-   <button onclick="backToMenu()">⌂ MENU GIER</button>
-  </div>`;
+ $("overlay").innerHTML=`<div class="panel">
+  <div style="font-size:50px">🕹️</div>
+  <h1>${title}</h1><p>${description}</p>
+  <button class="pixel-btn" onclick="restart()">↻ ZAGRAJ PONOWNIE</button>
+  <button class="pixel-btn" onclick="backToMenu()">⌂ MENU</button>
+ </div>`;
 }
-
-function hideOverlay(){
- $("overlay").classList.add("hidden");
- $("overlay").innerHTML="";
-}
-
+function hideOverlay(){$("overlay").classList.add("hidden");$("overlay").innerHTML=""}
 function finish(title,description,score){
  if(!game||game.over)return;
- game.over=true;
- game.finalScore=score;
+ game.over=true;game.finalScore=score;
  saveResult(current,score);
  overlay(title,description);
 }
-
 function startGame(id){
  if(!definitions.some(g=>g.id===id))return;
-
  cancelAnimationFrame(raf);
  current=id;
  $("menu").style.display="none";
  $("arcade").style.display="block";
  $("gameName").textContent=definitions.find(g=>g.id===id).name;
  $("hint").textContent=definitions.find(g=>g.id===id).hint;
-
- resetGame();
- lastTime=0;
+ resetGame();lastTime=0;
  raf=requestAnimationFrame(loop);
 }
-
-function restart(){
- if(current)startGame(current);
-}
-
+function restart(){if(current)startGame(current)}
 function backToMenu(){
- cancelAnimationFrame(raf);
- raf=0;
- current=null;
- game=null;
- keys={};
- activePointers.clear();
-
+ cancelAnimationFrame(raf);raf=0;
+ current=null;game=null;keys={};
  $("arcade").style.display="none";
  $("menu").style.display="block";
- $("hud").innerHTML="";
- $("controls").innerHTML="";
- $("hint").textContent="Wybierz grę z menu.";
- hideOverlay();
- renderCards();
+ $("hud").innerHTML="";$("controls").innerHTML="";
+ $("hint").textContent="";
+ hideOverlay();renderCards();
 }
-
 function resetGame(){
- keys={};
- activePointers.clear();
- hideOverlay();
-
+ keys={};hideOverlay();
  if(current==="snake")initSnake();
  if(current==="brick")initBrick();
  if(current==="penalty")initPenalty();
+ if(current==="platform")initPlatform();
+ if(current==="space")initSpace();
+ if(current==="runner")initRunner();
 }
-
 function loop(t){
  if(!current||!game)return;
-
  const dt=Math.min(.025,Math.max(0,(t-lastTime)/1000||0));
  lastTime=t;
-
- if(!game.over){
-  update(dt);
-  draw();
- }
-
- // Po zakończeniu gry nie uruchamiamy kolejnych klatek.
- if(current&&game&&!game.over){
-  raf=requestAnimationFrame(loop);
- }else{
-  raf=0;
- }
+ if(!game.over){update(dt);draw()}
+ if(current&&game&&!game.over)raf=requestAnimationFrame(loop);
+ else raf=0;
 }
 
-/* =========================================
-   GRA 1 — NEON SNAKE
-========================================= */
-
-const CELL=30,COLS=30,ROWS=18;
-
+/* ===================== SNAKE ===================== */
 function initSnake(){
- game={
-  over:false,score:0,
-  snake:[{x:8,y:9},{x:7,y:9},{x:6,y:9}],
-  dir:{x:1,y:0},
-  next:{x:1,y:0},
-  food:{x:18,y:9},
-  timer:0,speed:.14
- };
-
- placeFood();
-
+ game={over:false,score:0,snake:[{x:8,y:9},{x:7,y:9},{x:6,y:9}],
+ dir:{x:1,y:0},next:{x:1,y:0},food:{x:18,y:9},timer:0,speed:.14};
+ placeFoodSnake();
  controls([["up","▲"],["left","◀"],["down","▼"],["right","▶"]]);
  updateSnakeHUD();
 }
-
 function updateSnakeHUD(){
- if(!game)return;
- hud([
-  ["PUNKTY",game.score],
-  ["REKORD",Math.max(game.score,recordFor("snake").best)],
-  ["DŁUGOŚĆ",game.snake.length]
- ]);
+ hud([["PUNKTY",game.score],["REKORD",Math.max(game.score,recordFor("snake").best)],["DŁUGOŚĆ",game.snake.length]]);
 }
-
-function placeFood(){
- const free=[];
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   if(!game.snake.some(p=>p.x===x&&p.y===y)){
-    free.push({x,y});
-   }
-  }
- }
-
- // Plansza całkowicie zajęta — wygrana.
- if(!free.length){
-  finish("MISTRZ WĘŻA!",`Wypełniłeś całą planszę! Wynik: ${game.score}.`,game.score);
-  return;
- }
-
+function placeFoodSnake(){
+ let free=[];
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)
+  if(!game.snake.some(p=>p.x===x&&p.y===y))free.push({x,y});
+ if(!free.length){finish("MISTRZ WĘŻA!",`Wypełniłeś planszę! Wynik: ${game.score}`,game.score);return}
  game.food=free[ri(0,free.length-1)];
 }
-
 function snakeDirection(x,y){
  if(x===-game.dir.x&&y===-game.dir.y)return;
  game.next={x,y};
 }
-
 function updateSnake(dt){
- const g=game;
- g.timer+=dt;
-
+ let g=game;g.timer+=dt;
  if(g.timer<g.speed)return;
- g.timer-=g.speed;
- g.dir=g.next;
-
- const head=g.snake[0];
- const next={x:head.x+g.dir.x,y:head.y+g.dir.y};
- const eating=next.x===g.food.x&&next.y===g.food.y;
-
- const body=eating?g.snake:g.snake.slice(0,-1);
-
- if(next.x<0||next.x>=COLS||next.y<0||next.y>=ROWS||
-    body.some(p=>p.x===next.x&&p.y===next.y)){
-  finish("KONIEC GRY",
-   `Zdobyłeś ${g.score} punktów. Spróbuj pobić swój rekord!`,
-   g.score);
-  return;
+ g.timer-=g.speed;g.dir=g.next;
+ let h=g.snake[0],n={x:h.x+g.dir.x,y:h.y+g.dir.y};
+ let eat=n.x===g.food.x&&n.y===g.food.y;
+ let body=eat?g.snake:g.snake.slice(0,-1);
+ if(n.x<0||n.x>=COLS||n.y<0||n.y>=ROWS||body.some(p=>p.x===n.x&&p.y===n.y)){
+  finish("KONIEC GRY",`Wynik: ${g.score} punktów.`,g.score);return;
  }
-
- g.snake.unshift(next);
-
- if(eating){
-  g.score+=10;
-  g.speed=Math.max(.055,g.speed-.002);
-  placeFood();
-  if(g.over)return;
- }else{
-  g.snake.pop();
- }
-
+ g.snake.unshift(n);
+ if(eat){g.score+=10;g.speed=Math.max(.055,g.speed-.002);placeFoodSnake();if(g.over)return}
+ else g.snake.pop();
  updateSnakeHUD();
 }
-
 function drawSnake(){
- const g=game;
- background("#050c1b");
-
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   rect(x*CELL,y*CELL,CELL-1,CELL-1,
-    (x+y)%2?"#0a192a":"#0d2034");
-  }
- }
-
- ctx.shadowColor="#ff348c";
- ctx.shadowBlur=22;
- circle(g.food.x*CELL+15,g.food.y*CELL+15,10,"#ff348c");
- ctx.shadowBlur=0;
- circle(g.food.x*CELL+12,g.food.y*CELL+11,3,"#fff");
-
- g.snake.forEach((p,i)=>{
-  const x=p.x*CELL+3,y=p.y*CELL+3;
-  ctx.shadowColor=i===0?"#4df6ff":"#13db9d";
-  ctx.shadowBlur=13;
-  rect(x,y,24,24,i===0?"#4df6ff":"#13db9d");
-  ctx.shadowBlur=0;
-
-  if(i===0){
-   circle(x+8,y+8,2,"#06202b");
-   circle(x+17,y+8,2,"#06202b");
-  }
+ bg("#10091d");
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)rect(x*30,y*30,29,29,(x+y)%2?"#1a1230":"#21163b");
+ ctx.shadowColor="#ff55b9";ctx.shadowBlur=20;
+ circle(game.food.x*30+15,game.food.y*30+15,10,"#ff55b9");ctx.shadowBlur=0;
+ game.snake.forEach((p,i)=>{
+  rect(p.x*30+3,p.y*30+3,24,24,i?"#63e6a3":"#7ef4ff");
+  if(!i){circle(p.x*30+11,p.y*30+11,2,"#111");circle(p.x*30+20,p.y*30+11,2,"#111")}
  });
-
- label("NEON SNAKE",450,27,17,"#dffcff");
+ label("NEON SNAKE",450,27,17,"#ffe66d");
 }
 
-/* =========================================
-   GRA 2 — BRICK BREAKER
-========================================= */
-
+/* ===================== BRICK BREAKER ===================== */
 function initBrick(){
- game={
-  over:false,score:0,lives:3,
-  paddle:400,
-  ball:{x:450,y:430,vx:210,vy:-270,r:9},
-  bricks:[],
-  particles:[]
- };
-
+ game={over:false,score:0,lives:3,paddle:400,ball:{x:450,y:430,vx:210,vy:-270,r:9},bricks:[],particles:[]};
  const colors=["#ff4e83","#ff9c4a","#ffe45c","#46e6a1","#4dbbff"];
-
- for(let r=0;r<6;r++){
-  for(let c=0;c<10;c++){
-   game.bricks.push({
-    x:42+c*82,y:65+r*30,w:72,h:19,
-    on:true,color:colors[r%colors.length]
-   });
-  }
- }
-
- controls([["left","◀"],["right","▶"]]);
- updateBrickHUD();
+ for(let r=0;r<6;r++)for(let c=0;c<10;c++)game.bricks.push({x:42+c*82,y:65+r*30,w:72,h:19,on:true,color:colors[r%5]});
+ controls([["left","◀"],["right","▶"]]);updateBrickHUD();
 }
-
-function updateBrickHUD(){
- hud([
-  ["PUNKTY",game.score],
-  ["ŻYCIA",game.lives],
-  ["REKORD",Math.max(game.score,recordFor("brick").best)]
- ]);
-}
-
+function updateBrickHUD(){hud([["PUNKTY",game.score],["ŻYCIA",game.lives],["REKORD",Math.max(game.score,recordFor("brick").best)]])}
 function circleRectHit(x,y,r,br){
- const nx=clamp(x,br.x,br.x+br.w);
- const ny=clamp(y,br.y,br.y+br.h);
- const dx=x-nx,dy=y-ny;
- return dx*dx+dy*dy<=r*r;
+ let nx=clamp(x,br.x,br.x+br.w),ny=clamp(y,br.y,br.y+br.h);
+ return (x-nx)**2+(y-ny)**2<=r*r;
 }
-
 function updateBrick(dt){
- const g=game,b=g.ball;
-
+ let g=game,b=g.ball;
  if(keys.ArrowLeft||keys.a)g.paddle-=460*dt;
  if(keys.ArrowRight||keys.d)g.paddle+=460*dt;
  g.paddle=clamp(g.paddle,0,800);
-
- // Podział ruchu na małe kroki ogranicza przenikanie przez obiekty.
- const speed=Math.hypot(b.vx,b.vy);
- const steps=Math.max(1,Math.min(20,Math.ceil(speed*dt/5)));
- const step=dt/steps;
-
+ let steps=Math.max(1,Math.min(20,Math.ceil(Math.hypot(b.vx,b.vy)*dt/5))),step=dt/steps;
  for(let s=0;s<steps;s++){
-  const oldX=b.x,oldY=b.y;
-  b.x+=b.vx*step;
-  b.y+=b.vy*step;
-
-  if(b.x-b.r<0){
-   b.x=b.r;
-   b.vx=Math.abs(b.vx);
+  let ox=b.x,oy=b.y;b.x+=b.vx*step;b.y+=b.vy*step;
+  if(b.x-b.r<0){b.x=b.r;b.vx=Math.abs(b.vx)}
+  if(b.x+b.r>W){b.x=W-b.r;b.vx=-Math.abs(b.vx)}
+  if(b.y-b.r<0){b.y=b.r;b.vy=Math.abs(b.vy)}
+  if(b.vy>0&&oy+b.r<=474&&b.y+b.r>=474&&b.x+b.r>=g.paddle&&b.x-b.r<=g.paddle+100){
+   let hit=clamp((b.x-g.paddle-50)/50,-1,1);
+   b.y=474-b.r;b.vx=hit*340;b.vy=-Math.max(230,Math.abs(b.vy));
   }
-  if(b.x+b.r>W){
-   b.x=W-b.r;
-   b.vx=-Math.abs(b.vx);
-  }
-  if(b.y-b.r<0){
-   b.y=b.r;
-   b.vy=Math.abs(b.vy);
-  }
-
-  // Kolizja z paletką.
-  if(b.vy>0&&oldY+b.r<=474&&b.y+b.r>=474&&
-     b.x+b.r>=g.paddle&&b.x-b.r<=g.paddle+100){
-   const hit=clamp((b.x-(g.paddle+50))/50,-1,1);
-   b.y=474-b.r;
-   b.vx=hit*340;
-   b.vy=-Math.max(230,Math.abs(b.vy));
-  }
-
-  // Kolizja z cegłami z rozpoznaniem strony uderzenia.
-  for(const br of g.bricks){
+  for(let br of g.bricks){
    if(!br.on||!circleRectHit(b.x,b.y,b.r,br))continue;
-
-   br.on=false;
-   g.score+=10;
-
-   const fromLeft=oldX+b.r<=br.x;
-   const fromRight=oldX-b.r>=br.x+br.w;
-   const fromTop=oldY+b.r<=br.y;
-   const fromBottom=oldY-b.r>=br.y+br.h;
-
-   if(fromLeft||fromRight){
-    b.vx=-b.vx;
-    b.x=fromLeft?br.x-b.r:br.x+br.w+b.r;
-   }else if(fromTop||fromBottom){
-    b.vy=-b.vy;
-    b.y=fromTop?br.y-b.r:br.y+br.h+b.r;
-   }else{
-    b.vy=-b.vy;
-   }
-
-   for(let i=0;i<5;i++){
-    g.particles.push({
-     x:b.x,y:b.y,
-     vx:rand(-100,100),vy:rand(-100,100),
-     life:.4,color:br.color
-    });
-   }
+   br.on=false;g.score+=10;
+   if(ox+b.r<=br.x||ox-b.r>=br.x+br.w)b.vx=-b.vx;
+   else b.vy=-b.vy;
    break;
   }
-
   if(b.y-b.r>H)break;
  }
-
- g.particles.forEach(p=>{
-  p.x+=p.vx*dt;
-  p.y+=p.vy*dt;
-  p.life-=dt;
- });
- g.particles=g.particles.filter(p=>p.life>0);
-
  if(b.y-b.r>H){
   g.lives--;
-
-  if(g.lives<=0){
-   finish("KONIEC GRY",`Zdobyte punkty: ${g.score}.`,g.score);
-   return;
-  }
-
-  b.x=450;
-  b.y=430;
-  b.vx=ri(0,1)?220:-220;
-  b.vy=-270;
+  if(g.lives<=0){finish("KONIEC GRY",`Wynik: ${g.score}`,g.score);return}
+  Object.assign(b,{x:450,y:430,vx:ri(0,1)?220:-220,vy:-270});
  }
-
- if(g.bricks.every(br=>!br.on)){
-  finish("POZIOM UKOŃCZONY!",
-   `Rozbiłeś wszystkie cegły! Wynik: ${g.score} punktów.`,
-   g.score);
-  return;
- }
-
+ if(g.bricks.every(br=>!br.on)){finish("POZIOM UKOŃCZONY!",`Wynik: ${g.score}`,g.score);return}
  updateBrickHUD();
 }
-
 function drawBrick(){
- const g=game;
- background("#090d25");
-
- for(let i=0;i<65;i++){
-  circle((i*137)%W,(i*79)%H,1,"#52628e");
+ bg("#10091d");
+ for(let i=0;i<65;i++)circle((i*137)%W,(i*79)%H,1,"#68528c");
+ for(let br of game.bricks)if(br.on){
+  ctx.shadowColor=br.color;ctx.shadowBlur=8;rect(br.x,br.y,br.w,br.h,br.color);ctx.shadowBlur=0;
  }
-
- g.bricks.forEach(br=>{
-  if(!br.on)return;
-  ctx.shadowColor=br.color;
-  ctx.shadowBlur=9;
-  rect(br.x,br.y,br.w,br.h,br.color);
-  rect(br.x+3,br.y+3,br.w-6,3,"#ffffff66");
-  ctx.shadowBlur=0;
- });
-
- ctx.shadowColor="#4df6ff";
- ctx.shadowBlur=20;
- rect(g.paddle,474,100,14,"#4df6ff");
- ctx.shadowBlur=0;
- rect(g.paddle+12,477,76,3,"#fff");
-
- ctx.shadowColor="#fff";
- ctx.shadowBlur=18;
- circle(g.ball.x,g.ball.y,g.ball.r,"#fff");
- ctx.shadowBlur=0;
-
- g.particles.forEach(p=>{
-  ctx.globalAlpha=Math.max(0,p.life/.4);
-  circle(p.x,p.y,3,p.color);
- });
- ctx.globalAlpha=1;
-
- label("BRICK BREAKER",450,30,18,"#dffcff");
+ rect(game.paddle,474,100,14,"#d5a5ff");
+ rect(game.paddle+12,477,76,3,"#fff");
+ ctx.shadowColor="#fff";ctx.shadowBlur=15;circle(game.ball.x,game.ball.y,9,"#fff");ctx.shadowBlur=0;
+ label("BRICK BREAKER",450,30,18,"#ffe66d");
 }
 
-/* =========================================
-   GRA 3 — PENALTY MASTER
-========================================= */
-
+/* ===================== PENALTY ===================== */
 function initPenalty(){
- game={
-  over:false,
-  goals:0,saves:0,score:0,round:0,
-  phase:"aim",
-  ball:{x:450,y:470},
-  keeper:{x:450,y:225},
-  shot:null,
-  particles:[],
-  message:"WYBIERZ MIEJSCE STRZAŁU"
- };
-
- controls([["shoot","⚽ STRZEL!"]]);
- updatePenaltyHUD();
+ game={over:false,goals:0,saves:0,score:0,round:0,phase:"aim",ball:{x:450,y:470},keeper:{x:450,y:225},shot:null,message:"WYBIERZ MIEJSCE STRZAŁU"};
+ controls([["shoot","⚽ STRZEL!"]]);updatePenaltyHUD();
 }
-
-function updatePenaltyHUD(){
- hud([
-  ["GOLE",game.goals],
-  ["OBRONY",game.saves],
-  ["PUNKTY",game.score],
-  ["STRZAŁ",Math.min(game.round+1,5)+"/5"]
- ]);
-}
-
+function updatePenaltyHUD(){hud([["GOLE",game.goals],["OBRONY",game.saves],["PUNKTY",game.score],["STRZAŁ",Math.min(game.round+1,5)+"/5"]])}
 function shootPenalty(x,y){
- const g=game;
- if(g.phase!=="aim")return;
-
- x=clamp(x,175,725);
- y=clamp(y,75,260);
-
- // Bramkarz niezależnie losuje kierunek interwencji.
- // Nie zna dokładnego miejsca strzału.
- const keeperX=rand(190,710);
- const keeperY=rand(165,250);
-
- g.shot={
-  x,y,t:0,
-  keeperX,keeperY,
-  startX:450,startY:470
- };
-
- g.phase="flight";
- g.message="BRAMKARZ REAGUJE!";
+ if(game.phase!=="aim")return;
+ game.shot={x:clamp(x,175,725),y:clamp(y,75,260),t:0,kx:rand(190,710),ky:rand(165,250)};
+ game.phase="flight";
 }
-
 function updatePenalty(dt){
- const g=game;
-
+ let g=game;
  if(g.phase==="flight"){
-  const s=g.shot;
-  s.t+=dt;
-  const k=clamp(s.t/.7,0,1);
-  const ease=1-Math.pow(1-k,2);
-
-  g.ball.x=s.startX+(s.x-s.startX)*ease;
-  g.ball.y=s.startY+(s.y-s.startY)*ease;
-
-  const keeperEase=Math.min(1,k*1.6);
-  g.keeper.x=450+(s.keeperX-450)*keeperEase;
-  g.keeper.y=225+(s.keeperY-225)*keeperEase;
-
+  let s=g.shot;s.t+=dt;
+  let k=clamp(s.t/.7,0,1),e=1-(1-k)**2;
+  g.ball.x=450+(s.x-450)*e;g.ball.y=470+(s.y-470)*e;
+  let ke=Math.min(1,k*1.6);
+  g.keeper.x=450+(s.kx-450)*ke;g.keeper.y=225+(s.ky-225)*ke;
   if(k>=1){
-   const distance=Math.hypot(s.x-s.keeperX,s.y-s.keeperY);
-   const saved=distance<72;
-
-   if(saved){
-    g.saves++;
-    g.message="BRAMKARZ BRONI!";
-   }else{
-    g.goals++;
-    g.score+=100;
-    g.message="GOOOOOOL!";
-
-    for(let i=0;i<30;i++){
-     g.particles.push({
-      x:s.x,y:s.y,
-      vx:rand(-180,180),vy:rand(-180,180),
-      life:1,color:"#ffe66d"
-     });
-    }
-   }
-
-   g.round++;
-   g.phase="result";
-   g.timer=0;
-   updatePenaltyHUD();
+   if(Math.hypot(s.x-s.kx,s.y-s.ky)<72){g.saves++;g.message="BRAMKARZ BRONI!"}
+   else{g.goals++;g.score+=100;g.message="GOOOOOOL!"}
+   g.round++;g.phase="result";g.timer=0;updatePenaltyHUD();
   }
- }
- else if(g.phase==="result"){
+ }else if(g.phase==="result"){
   g.timer+=dt;
-
-  g.particles.forEach(p=>{
-   p.x+=p.vx*dt;
-   p.y+=p.vy*dt;
-   p.life-=dt;
-  });
-  g.particles=g.particles.filter(p=>p.life>0);
-
   if(g.timer>1.3){
-   if(g.round>=5){
-    finish(
-     g.goals>=4?"MISTRZ KARNYCH!":"KONIEC MECZU",
-     `Wynik: ${g.goals}/5 goli. Obrony: ${g.saves}. Zdobyte punkty: ${g.score}.`,
-     g.score
-    );
-    return;
-   }
-
-   g.phase="aim";
-   g.ball={x:450,y:470};
-   g.keeper={x:450,y:225};
-   g.shot=null;
-   g.message="KOLEJNY STRZAŁ — WYBIERZ CEL!";
+   if(g.round>=5){finish(g.goals>=4?"MISTRZ KARNYCH!":"KONIEC MECZU",`Gole: ${g.goals}/5. Obrony: ${g.saves}. Punkty: ${g.score}`,g.score);return}
+   g.phase="aim";g.ball={x:450,y:470};g.keeper={x:450,y:225};
   }
  }
-
  $("hint").textContent=g.message;
 }
-
 function drawPenalty(){
- const g=game;
- background("#092b20");
-
- const sky=ctx.createLinearGradient(0,0,0,250);
- sky.addColorStop(0,"#09172e");
- sky.addColorStop(1,"#354260");
- ctx.fillStyle=sky;
- ctx.fillRect(0,0,W,245);
-
- rect(0,180,W,70,"#182b42");
-
- for(let i=0;i<220;i++){
-  circle((i*73)%W,185+(i*31)%58,2,
-   ["#fff","#ffda61","#55d9ff","#ff6c92"][i%4]);
- }
-
- for(const x of [65,835]){
-  const grad=ctx.createRadialGradient(x,25,2,x,25,130);
-  grad.addColorStop(0,"#ffffff88");
-  grad.addColorStop(1,"#ffffff00");
-  ctx.fillStyle=grad;
-  ctx.fillRect(x-130,0,260,180);
- }
-
- const grass=ctx.createLinearGradient(0,240,0,H);
- grass.addColorStop(0,"#237848");
- grass.addColorStop(1,"#092e20");
- ctx.fillStyle=grass;
- ctx.fillRect(0,240,W,300);
-
- for(let i=0;i<8;i++){
-  rect(0,250+i*38,W,19,i%2?"#ffffff08":"#00000008");
- }
-
- ctx.strokeStyle="#ffffff99";
- ctx.lineWidth=2;
- ctx.strokeRect(45,255,810,280);
- ctx.strokeRect(180,255,540,170);
- ctx.beginPath();
- ctx.arc(450,485,120,Math.PI,0);
- ctx.stroke();
-
- // Bramka
- ctx.fillStyle="#ffffff12";
- ctx.fillRect(165,65,570,195);
- ctx.strokeStyle="#fff";
- ctx.lineWidth=7;
- ctx.strokeRect(165,65,570,195);
- ctx.strokeStyle="#ffffff55";
- ctx.lineWidth=1;
-
- for(let i=1;i<15;i++){
-  ctx.beginPath();
-  ctx.moveTo(165+i*570/15,65);
-  ctx.lineTo(165+i*570/15,260);
-  ctx.stroke();
- }
-
- for(let i=1;i<7;i++){
-  ctx.beginPath();
-  ctx.moveTo(165,65+i*195/7);
-  ctx.lineTo(735,65+i*195/7);
-  ctx.stroke();
- }
-
- // Bramkarz
- const k=g.keeper;
- ctx.save();
- ctx.translate(k.x,k.y);
-
- if(g.phase==="flight"&&g.shot){
-  ctx.rotate(clamp((g.shot.keeperX-450)/250,-.55,.55));
- }
-
- ctx.fillStyle="#0006";
- ctx.beginPath();
- ctx.ellipse(0,42,38,9,0,0,Math.PI*2);
- ctx.fill();
-
- ctx.strokeStyle="#e9b88c";
- ctx.lineWidth=12;
- ctx.lineCap="round";
- ctx.beginPath();
- ctx.moveTo(-9,20);
- ctx.lineTo(-19,46);
- ctx.moveTo(9,20);
- ctx.lineTo(19,46);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.moveTo(-12,-7);
- ctx.lineTo(-43,-30);
- ctx.moveTo(12,-7);
- ctx.lineTo(43,-30);
- ctx.stroke();
-
- circle(-45,-32,12,"#ffe66d");
- circle(45,-32,12,"#ffe66d");
-
- ctx.fillStyle="#e93658";
- ctx.fillRect(-21,-17,42,48);
- ctx.strokeStyle="#ff9bad";
- ctx.lineWidth=2;
- ctx.strokeRect(-21,-17,42,48);
-
- circle(0,-34,15,"#e8b88b");
- circle(-5,-38,2,"#1a1725");
- circle(5,-38,2,"#1a1725");
- rect(-12,-49,24,7,"#302238");
- ctx.restore();
-
- ctx.shadowColor="#fff";
- ctx.shadowBlur=12;
- circle(g.ball.x,g.ball.y,
-  g.phase==="flight"?Math.max(6,13-g.shot.t*7):13,"#fff");
- ctx.shadowBlur=0;
- circle(g.ball.x-4,g.ball.y-4,3,"#172334");
-
- g.particles.forEach(p=>{
-  ctx.globalAlpha=Math.max(0,p.life);
-  circle(p.x,p.y,4,p.color);
- });
- ctx.globalAlpha=1;
-
+ bg("#153d2a");
+ let sky=ctx.createLinearGradient(0,0,0,250);sky.addColorStop(0,"#17102e");sky.addColorStop(1,"#514078");ctx.fillStyle=sky;ctx.fillRect(0,0,W,245);
+ rect(0,180,W,70,"#29213d");
+ for(let i=0;i<200;i++)circle(i*73%W,185+i*31%58,2,["#fff","#ffda61","#55d9ff","#ff6c92"][i%4]);
+ let grass=ctx.createLinearGradient(0,240,0,H);grass.addColorStop(0,"#237848");grass.addColorStop(1,"#092e20");ctx.fillStyle=grass;ctx.fillRect(0,240,W,300);
+ ctx.strokeStyle="#ffffff99";ctx.lineWidth=2;ctx.strokeRect(45,255,810,280);ctx.strokeRect(180,255,540,170);
+ rect(165,65,570,195,"#ffffff12");ctx.strokeStyle="#fff";ctx.lineWidth=7;ctx.strokeRect(165,65,570,195);
+ ctx.strokeStyle="#ffffff55";ctx.lineWidth=1;
+ for(let i=1;i<15;i++){ctx.beginPath();ctx.moveTo(165+i*38,65);ctx.lineTo(165+i*38,260);ctx.stroke()}
+ for(let i=1;i<7;i++){ctx.beginPath();ctx.moveTo(165,65+i*27);ctx.lineTo(735,65+i*27);ctx.stroke()}
+ let k=game.keeper;
+ rect(k.x-21,k.y-17,42,48,"#e93658");circle(k.x,k.y-34,15,"#e8b88b");
+ rect(k.x-43,k.y-30,14,12,"#ffe66d");rect(k.x+29,k.y-30,14,12,"#ffe66d");
+ circle(game.ball.x,game.ball.y,game.phase==="flight"?9:13,"#fff");
  label("PENALTY MASTER",450,30,20,"#ffe66d");
-
- if(g.phase==="aim"){
-  label("WYBIERZ MIEJSCE STRZAŁU",450,300,17,"#fff");
- }
- if(g.phase==="result"){
-  label(g.message,450,330,30,"#ffe66d");
- }
+ if(game.phase==="aim")label("WYBIERZ MIEJSCE STRZAŁU",450,300,17);
+ if(game.phase==="result")label(game.message,450,330,30,"#ffe66d");
 }
 
-/* =========================================
-   STEROWANIE
-========================================= */
+/* ===================== SUPER PIXEL WORLD ===================== */
+function initPlatform(){
+ game={over:false,score:0,coins:0,x:100,y:400,vx:0,vy:0,ground:false,camera:0,world:0,platforms:[],coinList:[],enemies:[],particles:[]};
+ // Generowanie trasy
+ for(let i=0;i<22;i++){
+  let x=180+i*230;
+  let y=ri(320,430);
+  game.platforms.push({x,y,w:ri(100,160),h:20});
+  if(i%2===0)game.coinList.push({x:x+60,y:y-45,taken:false});
+  if(i>1&&i%3===0)game.enemies.push({x:x+100,y:y-30,w:25,h:30,alive:true});
+ }
+ controls([["left","◀"],["right","▶"],["jump","⬆ SKOK"]]);
+ updatePlatformHUD();
+}
+function updatePlatformHUD(){hud([["PUNKTY",game.score],["MONETY",game.coins],["REKORD",recordFor("platform").best]])}
+function updatePlatform(dt){
+ let g=game,p=g;
+ let left=keys.ArrowLeft||keys.a,right=keys.ArrowRight||keys.d;
+ p.vx=(right?230:0)-(left?230:0);
+ if((keys[" "]||keys.ArrowUp||keys.w)&&p.ground){p.vy=-590;p.ground=false}
+ p.vy+=1250*dt;
+ p.x+=p.vx*dt;p.y+=p.vy*dt;
+ p.ground=false;
+ for(let pl of g.platforms){
+  if(p.x+28>pl.x&&p.x<pl.x+pl.w&&p.y+32>=pl.y&&p.y+32<=pl.y+25&&p.vy>=0&&p.y<pl.y){
+   p.y=pl.y-32;p.vy=0;p.ground=true;
+  }
+ }
+ if(p.y+32>490){p.y=490-32;p.vy=0;p.ground=true}
+ if(p.y>H+50){finish("KONIEC PRZYGODY",`Punkty: ${g.score}`,g.score);return}
+ if(p.x<g.camera+70)p.x=g.camera+70;
+ g.camera=Math.max(0,p.x-300);
+ for(let c of g.coinList)if(!c.taken&&Math.hypot(p.x+14-c.x,p.y+14-c.y)<30){c.taken=true;g.coins++;g.score+=50}
+ for(let e of g.enemies){
+  if(!e.alive)continue;
+  if(p.x+25>e.x&&p.x<e.x+e.w&&p.y+32>e.y&&p.y<e.y+e.h){
+   if(p.vy>0&&p.y+32<e.y+17){e.alive=false;p.vy=-330;g.score+=100}
+   else{finish("KONIEC PRZYGODY",`Wynik: ${g.score}`,g.score);return}
+  }
+ }
+ if(p.x>g.world+300){
+  g.world+=230;
+  let x=g.platforms[g.platforms.length-1].x+230;
+  let y=ri(320,430);
+  g.platforms.push({x,y,w:ri(110,170),h:20});
+  if(ri(0,1))g.coinList.push({x:x+60,y:y-45,taken:false});
+  if(ri(0,2)===0)g.enemies.push({x:x+100,y:y-30,w:25,h:30,alive:true});
+  g.platforms=g.platforms.filter(a=>a.x>g.camera-200);
+  g.coinList=g.coinList.filter(a=>!a.taken&&a.x>g.camera-100);
+  g.enemies=g.enemies.filter(a=>a.x>g.camera-100);
+ }
+ updatePlatformHUD();
+}
+function drawPlatform(){
+ let g=game;bg("#211344");
+ // Gwiazdy
+ for(let i=0;i<90;i++)circle((i*137-g.camera*.15)%W,(i*79)%H,2,"#b89bdb");
+ // Księżyc
+ circle(740,100,55,"#e2baff");
+ circle(760,85,55,"#211344");
+ // Góry
+ for(let i=0;i<12;i++){
+  let x=((i*130-g.camera*.3)%1100+1100)%1100;
+  ctx.fillStyle="#39245c";ctx.beginPath();ctx.moveTo(x,470);ctx.lineTo(x+65,280+i%3*25);ctx.lineTo(x+150,470);ctx.fill();
+ }
+ // Platformy
+ for(let pl of g.platforms){
+  let x=pl.x-g.camera;
+  rect(x,pl.y,pl.w,pl.h,"#8d53c5");
+  rect(x,pl.y,pl.w,6,"#d5a5ff");
+  for(let j=0;j<pl.w;j+=24)rect(x+j+3,pl.y+9,12,7,"#502b80");
+ }
+ for(let c of g.coinList)if(!c.taken){
+  let x=c.x-g.camera;circle(x,c.y,10,"#ffe66d");rect(x-2,c.y-7,4,14,"#fff5b0");
+ }
+ for(let e of g.enemies)if(e.alive){
+  let x=e.x-g.camera;rect(x,e.y,e.w,e.h,"#ed55d8");circle(x+7,e.y+9,3,"#fff");circle(x+19,e.y+9,3,"#fff");
+ }
+ // Bohater
+ let px=g.x-g.camera;
+ rect(px+3,g.y+10,23,22,"#56dfff");
+ rect(px+3,g.y,23,14,"#e9b5ff");
+ rect(px+7,g.y+4,4,4,"#17102e");rect(px+19,g.y+4,4,4,"#17102e");
+ rect(px+1,g.y+28,9,7,"#ffe66d");rect(px+20,g.y+28,9,7,"#ffe66d");
+ label("SUPER PIXEL WORLD",450,30,17,"#ffe66d");
+}
 
+/* ===================== SPACE RUNNER ===================== */
+function initSpace(){
+ game={over:false,score:0,distance:0,ship:{x:450,y:440},obstacles:[],crystals:[],spawn:0};
+ controls([["left","◀"],["right","▶"],["up","▲"],["down","▼"]]);
+ updateSpaceHUD();
+}
+function updateSpaceHUD(){hud([["PUNKTY",game.score],["DYSTANS",Math.floor(game.distance)],["REKORD",recordFor("space").best]])}
+function updateSpace(dt){
+ let g=game,s=g.ship;
+ if(keys.ArrowLeft||keys.a)s.x-=360*dt;
+ if(keys.ArrowRight||keys.d)s.x+=360*dt;
+ if(keys.ArrowUp||keys.w)s.y-=280*dt;
+ if(keys.ArrowDown||keys.s)s.y+=280*dt;
+ s.x=clamp(s.x,35,865);s.y=clamp(s.y,80,500);
+ g.distance+=dt*12;g.score+=dt*2;
+ g.spawn+=dt;
+ if(g.spawn>.65){
+  g.spawn=0;
+  let x=ri(40,860);
+  if(ri(0,3)===0)g.crystals.push({x,y:-20,speed:210});
+  else g.obstacles.push({x,y:-40,r:ri(18,34),speed:ri(190,300)});
+ }
+ for(let a of g.obstacles)a.y+=a.speed*dt;
+ for(let c of g.crystals)c.y+=c.speed*dt;
+ g.obstacles=g.obstacles.filter(a=>a.y<H+50);
+ g.crystals=g.crystals.filter(a=>a.y<H+30);
+ for(let a of g.obstacles)if(Math.hypot(s.x-a.x,s.y-a.y)<a.r+18){finish("STATEK ZNISZCZONY!",`Punkty: ${Math.floor(g.score)}`,g.score);return}
+ for(let c of g.crystals)if(!c.taken&&Math.hypot(s.x-c.x,s.y-c.y)<25){c.taken=true;g.score+=50}
+ updateSpaceHUD();
+}
+function drawSpace(){
+ bg("#0c0921");
+ for(let i=0;i<120;i++){
+  let x=(i*137)%W,y=(i*79+game.distance*25)%H;
+  circle(x,y,1+(i%3),"#b9a2ff");
+ }
+ circle(720,100,70,"#38205c");
+ for(let a of game.obstacles){
+  circle(a.x,a.y,a.r,"#8b829f");circle(a.x-7,a.y-7,a.r*.25,"#bdb3ca");
+  circle(a.x+9,a.y+8,a.r*.2,"#4c435d");
+ }
+ for(let c of game.crystals)if(!c.taken){
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.PI/4);
+  rect(-9,-9,18,18,"#54eaff");rect(-4,-4,8,8,"#fff");ctx.restore();
+ }
+ let s=game.ship;
+ // Statek
+ ctx.fillStyle="#d5a5ff";ctx.beginPath();ctx.moveTo(s.x,s.y-28);ctx.lineTo(s.x-23,s.y+23);ctx.lineTo(s.x,s.y+13);ctx.lineTo(s.x+23,s.y+23);ctx.closePath();ctx.fill();
+ rect(s.x-7,s.y+15,14,20,"#ff9b50");
+ circle(s.x,s.y-4,7,"#54eaff");
+ label("SPACE RUNNER",450,30,18,"#ffe66d");
+}
+
+/* ===================== NEON RUNNER ===================== */
+function initRunner(){
+ game={over:false,score:0,coins:0,lane:1,jump:0,jumpV:0,slide:0,speed:300,objects:[],spawn:0,distance:0};
+ controls([["left","◀"],["up","⬆ SKOK"],["down","⬇ ŚLIZG"],["right","▶"]]);
+ updateRunnerHUD();
+}
+function updateRunnerHUD(){hud([["PUNKTY",Math.floor(game.score)],["MONETY",game.coins],["REKORD",recordFor("runner").best]])}
+function laneX(lane){return [310,450,590][lane]}
+function runnerAction(a){
+ if(a==="left")game.lane=Math.max(0,game.lane-1);
+ if(a==="right")game.lane=Math.min(2,game.lane+1);
+ if(a==="up"&&game.jump<=0&&game.slide<=0){game.jump=0.65;game.jumpV=0}
+ if(a==="down"&&game.jump<=0)game.slide=.65;
+}
+function updateRunner(dt){
+ let g=game;g.distance+=g.speed*dt;g.score+=dt*10;
+ g.speed=Math.min(560,300+g.distance*.025);
+ g.spawn+=dt;
+ if(g.spawn>.8){
+  g.spawn=0;
+  let lane=ri(0,2),type=["block","barrier","coin"][ri(0,2)];
+  g.objects.push({lane,y:-40,type,hit:false});
+  if(type==="coin"&&ri(0,1))g.objects.push({lane,y:-105,type:"coin",hit:false});
+ }
+ g.jump=Math.max(0,g.jump-dt);
+ g.slide=Math.max(0,g.slide-dt);
+ for(let o of g.objects){
+  o.y+=g.speed*dt;
+  if(o.hit||o.lane!==g.lane||o.y<405||o.y>485)continue;
+  if(o.type==="coin"){o.hit=true;g.coins++;g.score+=50}
+  else if(o.type==="barrier"&&g.jump>0.15){o.hit=true;g.score+=20}
+  else if(o.type==="block"&&g.slide>0.15){o.hit=true;g.score+=20}
+  else{finish("KONIEC BIEGU!",`Wynik: ${Math.floor(g.score)}. Monety: ${g.coins}`,g.score);return}
+ }
+ g.objects=g.objects.filter(o=>o.y<H+50&&!o.hit);
+ updateRunnerHUD();
+}
+function drawRunner(){
+ let g=game;bg("#130b27");
+ // Miasto
+ for(let i=0;i<12;i++){
+  let x=i*85;
+  let h=100+(i*53)%140;
+  rect(x,260-h/2,65,h,"#24183d");
+  for(let j=0;j<3;j++)for(let k=0;k<4;k++)rect(x+10+j*17,275-h/2+k*23,7,10,"#a45ce6");
+ }
+ // Tory perspektywiczne
+ rect(205,300,490,240,"#25213b");
+ ctx.strokeStyle="#a65cff";ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(450,300);ctx.lineTo(205,540);ctx.moveTo(450,300);ctx.lineTo(695,540);
+ ctx.moveTo(365,300);ctx.lineTo(340,540);ctx.moveTo(535,300);ctx.lineTo(560,540);ctx.stroke();
+ for(let i=0;i<8;i++){
+  let y=310+i*32;
+  let offset=(g.distance*1.5)%32;
+  rect(215-offset,y,470,3,"#594274");
+ }
+ // Obiekty
+ for(let o of g.objects){
+  let x=laneX(o.lane);
+  if(o.type==="coin"){circle(x,o.y,11,"#ffe66d");circle(x,o.y,5,"#fff2b0")}
+  else if(o.type==="block"){rect(x-22,o.y-25,44,50,"#ed55d8");rect(x-15,o.y-18,30,8,"#fff")}
+  else{rect(x-35,o.y-8,70,20,"#54eaff");rect(x-27,o.y-5,54,5,"#fff")}
+ }
+ // Biegacz
+ let x=laneX(g.lane),y=440-(g.jump>0?Math.sin((g.jump/.65)*Math.PI)*105:0);
+ if(g.slide>0)y+=12;
+ rect(x-13,y-35,26,32,"#d5a5ff");
+ rect(x-16,y-5,32,25,g.slide>0?"#54eaff":"#8c55d8");
+ rect(x-12,y+17,9,13,"#ffe66d");rect(x+4,y+17,9,13,"#ffe66d");
+ circle(x-5,y-25,3,"#17102e");circle(x+5,y-25,3,"#17102e");
+ label("NEON RUNNER",450,30,18,"#ffe66d");
+}
+
+/* ===================== INPUT + RENDER ===================== */
 function update(dt){
  if(current==="snake")updateSnake(dt);
  if(current==="brick")updateBrick(dt);
  if(current==="penalty")updatePenalty(dt);
+ if(current==="platform")updatePlatform(dt);
+ if(current==="space")updateSpace(dt);
+ if(current==="runner")updateRunner(dt);
 }
-
 function draw(){
  if(current==="snake")drawSnake();
  if(current==="brick")drawBrick();
  if(current==="penalty")drawPenalty();
+ if(current==="platform")drawPlatform();
+ if(current==="space")drawSpace();
+ if(current==="runner")drawRunner();
 }
-
 function action(a){
  if(!game||game.over)return;
-
  if(current==="snake"){
   if(a==="up")snakeDirection(0,-1);
   if(a==="down")snakeDirection(0,1);
   if(a==="left")snakeDirection(-1,0);
   if(a==="right")snakeDirection(1,0);
  }
-
- if(current==="penalty"&&a==="shoot"){
-  shootPenalty(450,140);
- }
+ if(current==="penalty"&&a==="shoot")shootPenalty(450,140);
+ if(current==="platform"&&a==="jump"){keys[" "]=true;if(game.ground){game.vy=-590;game.ground=false}}
+ if(current==="runner")runnerAction(a);
 }
-
 document.addEventListener("keydown",e=>{
- const k=e.key.toLowerCase();
-
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k)){
-  e.preventDefault();
- }
-
- keys[e.key]=true;
- keys[k]=true;
-
+ let k=e.key.toLowerCase();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+ if(keys[e.key])return;
+ keys[e.key]=true;keys[k]=true;
  if(!game||game.over)return;
-
  if(current==="snake"){
   if(k==="arrowup"||k==="w")snakeDirection(0,-1);
   if(k==="arrowdown"||k==="s")snakeDirection(0,1);
   if(k==="arrowleft"||k==="a")snakeDirection(-1,0);
   if(k==="arrowright"||k==="d")snakeDirection(1,0);
  }
+ if(current==="runner"){
+  if(k==="arrowleft"||k==="a")runnerAction("left");
+  if(k==="arrowright"||k==="d")runnerAction("right");
+  if(k==="arrowup"||k==="w"||k===" ")runnerAction("up");
+  if(k==="arrowdown"||k==="s")runnerAction("down");
+ }
 });
-
 document.addEventListener("keyup",e=>{
- keys[e.key]=false;
- keys[e.key.toLowerCase()]=false;
+ keys[e.key]=false;keys[e.key.toLowerCase()]=false;
 });
+window.addEventListener("blur",()=>keys={});
 
-window.addEventListener("blur",()=>{
- keys={};
- activePointers.clear();
-});
-
-// Przeliczanie pozycji kursora na współrzędne planszy.
 function canvasPosition(e){
- const r=canvas.getBoundingClientRect();
- return {
-  x:clamp((e.clientX-r.left)/r.width*W,0,W),
-  y:clamp((e.clientY-r.top)/r.height*H,0,H)
- };
+ let r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
 }
-
-// Mysz i dotyk — ruch paletki.
 canvas.addEventListener("pointermove",e=>{
  if(!game||game.over)return;
-
- const p=canvasPosition(e);
-
- if(current==="brick"){
-  game.paddle=clamp(p.x-50,0,800);
- }
+ let p=canvasPosition(e);
+ if(current==="brick")game.paddle=clamp(p.x-50,0,800);
 });
-
-// Natychmiastowe ustawienie paletki lub oddanie strzału.
 canvas.addEventListener("pointerdown",e=>{
  if(!game||game.over)return;
-
- const p=canvasPosition(e);
-
- if(current==="brick"){
-  game.paddle=clamp(p.x-50,0,800);
- }
-
- if(current==="penalty"&&game.phase==="aim"&&
-    p.x>=165&&p.x<=735&&p.y>=65&&p.y<=260){
-  shootPenalty(p.x,p.y);
- }
+ let p=canvasPosition(e);
+ if(current==="brick")game.paddle=clamp(p.x-50,0,800);
+ if(current==="penalty"&&game.phase==="aim"&&p.x>=165&&p.x<=735&&p.y>=65&&p.y<=260)shootPenalty(p.x,p.y);
 });
-
-// Start
 $("hint").textContent="Wybierz grę z menu.";
-
 </script>
 </body>
 </html>
-
