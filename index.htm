@@ -1,0 +1,757 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GM STUDIO — RETRO ARCADE</title>
+<style>
+*{box-sizing:border-box}
+:root{--cyan:#4df6ff;--pink:#ff4fd8;--gold:#ffe66d}
+body{
+ margin:0;min-height:100vh;background:
+ radial-gradient(ellipse at 50% 0%,#25245b 0%,#10132e 48%,#070916 100%);
+ color:#fff;font-family:Arial,sans-serif;
+}
+button{font-weight:bold;cursor:pointer;color:white;background:linear-gradient(120deg,#087bd8,#7139c9);border:1px solid var(--cyan);padding:12px 17px;border-radius:8px}
+button:hover{filter:brightness(1.25);box-shadow:0 0 15px #4df6ff66}
+header{text-align:center;padding:25px 10px 10px}
+.logo{font-size:clamp(35px,8vw,65px);font-weight:1000;letter-spacing:5px;color:var(--cyan);text-shadow:0 0 12px #00d9ff,0 0 35px #007bff}
+.subtitle{color:#aab7ec;letter-spacing:4px;font-size:11px}
+#menu{width:min(1050px,94vw);margin:25px auto 55px}
+.section-title{text-align:center;color:var(--gold);letter-spacing:3px;margin:20px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.game-card{
+ position:relative;overflow:hidden;min-height:310px;padding:22px;
+ border:1px solid #444d87;border-radius:15px;
+ background:linear-gradient(145deg,#222653,#11152d 75%);
+ box-shadow:0 12px 30px #0006;
+ display:flex;flex-direction:column;
+}
+.game-card:before{content:"";position:absolute;top:-80px;right:-60px;width:180px;height:180px;border-radius:50%;background:#4df6ff12}
+.game-icon{font-size:65px;text-shadow:0 0 25px #4df6ff}
+.game-card h2{color:var(--gold);font-size:22px;margin:12px 0}
+.game-card p{color:#b9c2e9;font-size:13px;line-height:1.6;flex:1}
+.record{font-size:12px;color:#8eeeff;line-height:1.8;margin:8px 0}
+.game-card button{width:100%;margin-top:12px}
+#arcade{display:none;width:min(1000px,97vw);margin:15px auto 35px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#gameName{font-weight:bold;color:var(--gold);letter-spacing:2px}
+#hud{display:flex;gap:7px;flex-wrap:wrap}
+.stat{background:#171c3c;border:1px solid #424c83;border-radius:7px;padding:7px 10px;font-size:11px;color:#aab8e9}
+.stat b{font-size:16px;color:#fff;margin-left:5px}
+#screen{position:relative;border:2px solid var(--cyan);border-radius:12px;overflow:hidden;box-shadow:0 0 30px #00d9ff35;background:#080b1b}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+#overlay{position:absolute;inset:0;background:#080b1dee;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:5}
+#overlay.hidden{display:none}
+.panel{max-width:550px}
+.panel h1{font-size:clamp(28px,6vw,48px);color:var(--cyan);text-shadow:0 0 20px #00bfff;margin:12px}
+.panel p{color:#c3c9e8;line-height:1.6}
+.panel button{margin:5px}
+#controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:13px 0}
+#controls button{min-width:55px;min-height:44px;touch-action:none}
+#hint{text-align:center;color:#aab8e9;font-size:12px;min-height:22px}
+#footer{text-align:center;color:#8790c0;font-size:10px;letter-spacing:2px;padding:20px}
+@media(max-width:550px){
+ .game-card{min-height:270px}
+ .topbar{justify-content:center}
+ .stat{padding:6px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">GM STUDIO</div>
+ <div class="subtitle">RETRO ARCADE • CLASSIC GAMES</div>
+</header>
+
+<main id="menu">
+ <h2 class="section-title">WYBIERZ SWOJĄ GRĘ</h2>
+ <div class="games" id="gameCards"></div>
+</main>
+
+<section id="arcade">
+ <div class="topbar">
+  <button onclick="backToMenu()">← MENU</button>
+  <div id="gameName">GAME</div>
+  <div id="hud"></div>
+ </div>
+ <div id="screen">
+  <canvas id="canvas" width="900" height="540"></canvas>
+  <div id="overlay" class="hidden"></div>
+ </div>
+ <div id="controls"></div>
+ <div id="hint"></div>
+</section>
+
+<div id="footer">STRONA STWORZONA PRZEZ GM STUDIO ŻYCZYMY MIŁEJ ROZGRYWKI!</div>
+
+<script>
+"use strict";
+
+/* =========================================
+   GM STUDIO — USTAWIENIA I ZAPIS WYNIKÓW
+========================================= */
+
+const $=id=>document.getElementById(id);
+const canvas=$("canvas");
+const ctx=canvas.getContext("2d");
+const W=900,H=540;
+
+const definitions=[
+ {id:"snake",name:"NEON SNAKE",icon:"🐍",desc:"Zbieraj neonowe owoce, rośnij i zdobywaj coraz więcej punktów. Uważaj na ściany i własny ogon.",hint:"Strzałki / WASD lub przyciski na ekranie."},
+ {id:"brick",name:"BRICK BREAKER",icon:"🧱",desc:"Rozbij wszystkie cegły, odbijając piłkę paletką. Masz trzy życia. Czy uda Ci się wyczyścić planszę?",hint:"Mysz, dotyk, strzałki lub A/D."},
+ {id:"penalty",name:"PENALTY MASTER",icon:"⚽",desc:"Pięć rzutów karnych. Celuj w bramkę, oszukaj bramkarza i zdobądź jak najwięcej goli.",hint:"Kliknij lub dotknij wybrane miejsce w bramce."}
+];
+
+let current=null;
+let game=null;
+let lastTime=0;
+let raf=0;
+let keys={};
+let pointerX=450;
+
+function loadRecords(){
+ try{return JSON.parse(localStorage.getItem("gmStudioRecords")||"{}")}
+ catch(e){return {}}
+}
+let records=loadRecords();
+
+function saveResult(id,score){
+ if(!records[id])records[id]={last:0,best:0,plays:0};
+ records[id].last=score;
+ records[id].best=Math.max(records[id].best,score);
+ records[id].plays++;
+ try{localStorage.setItem("gmStudioRecords",JSON.stringify(records))}
+ catch(e){console.warn("Nie udało się zapisać wyniku",e)}
+ renderCards();
+}
+
+function recordFor(id){
+ return records[id]||{last:0,best:0,plays:0};
+}
+
+function renderCards(){
+ $("gameCards").innerHTML=definitions.map(g=>{
+  const r=recordFor(g.id);
+  return `
+   <article class="game-card">
+    <div class="game-icon">${g.icon}</div>
+    <h2>${g.name}</h2>
+    <p>${g.desc}</p>
+    <div class="record">
+     OSTATNI WYNIK: ${r.last}<br>
+     REKORD: ${r.best}<br>
+     ROZGRANE MECZE: ${r.plays}
+    </div>
+    <button onclick="startGame('${g.id}')">▶ ROZPOCZNIJ GRĘ</button>
+   </article>`;
+ }).join("");
+}
+renderCards();
+
+/* =========================================
+   WSPÓLNE FUNKCJE
+========================================= */
+
+function rand(a,b){return a+Math.random()*(b-a)}
+function ri(a,b){return Math.floor(rand(a,b+1))}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+}
+function circle(x,y,r,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function label(t,x,y,size=20,color="#fff",align="center"){
+ ctx.fillStyle=color;
+ ctx.font=`bold ${size}px monospace`;
+ ctx.textAlign=align;
+ ctx.fillText(t,x,y);
+}
+function background(color="#080d20"){
+ rect(0,0,W,H,color);
+}
+function hud(items){
+ $("hud").innerHTML=items.map(([a,b])=>
+  `<div class="stat">${a}<b>${b}</b></div>`
+ ).join("");
+}
+function controls(items){
+ $("controls").innerHTML=items.map(([id,name])=>
+  `<button data-action="${id}">${name}</button>`
+ ).join("");
+
+ $("controls").querySelectorAll("button").forEach(btn=>{
+  const id=btn.dataset.action;
+  const key={
+   left:"ArrowLeft",right:"ArrowRight",
+   up:"ArrowUp",down:"ArrowDown",
+   jump:" ",fire:" "
+  }[id];
+
+  btn.addEventListener("pointerdown",e=>{
+   e.preventDefault();
+   if(key)keys[key]=true;
+   action(id);
+  });
+  const release=()=>{if(key)keys[key]=false};
+  btn.addEventListener("pointerup",release);
+  btn.addEventListener("pointerleave",release);
+  btn.addEventListener("pointercancel",release);
+ });
+}
+function overlay(title,description,buttonText="ZAGRAJ PONOWNIE"){
+ $("overlay").classList.remove("hidden");
+ $("overlay").innerHTML=`
+  <div class="panel">
+   <div style="font-size:55px">🕹️</div>
+   <h1>${title}</h1>
+   <p>${description}</p>
+   <button onclick="restart()">↻ ${buttonText}</button>
+   <button onclick="backToMenu()">⌂ MENU GIER</button>
+  </div>`;
+}
+function hideOverlay(){$("overlay").classList.add("hidden")}
+function finish(title,description,score){
+ if(game.over)return;
+ game.over=true;
+ game.finalScore=score;
+ saveResult(current,score);
+ overlay(title,description);
+}
+function startGame(id){
+ cancelAnimationFrame(raf);
+ current=id;
+ $("menu").style.display="none";
+ $("arcade").style.display="block";
+ $("gameName").textContent=definitions.find(g=>g.id===id).name;
+ $("hint").textContent=definitions.find(g=>g.id===id).hint;
+ resetGame();
+ lastTime=0;
+ raf=requestAnimationFrame(loop);
+}
+function restart(){
+ if(current)startGame(current);
+}
+function backToMenu(){
+ cancelAnimationFrame(raf);
+ current=null;game=null;keys={};
+ $("arcade").style.display="none";
+ $("menu").style.display="block";
+ $("hud").innerHTML="";
+ $("controls").innerHTML="";
+ renderCards();
+}
+function resetGame(){
+ keys={};
+ hideOverlay();
+ if(current==="snake")initSnake();
+ if(current==="brick")initBrick();
+ if(current==="penalty")initPenalty();
+}
+function loop(t){
+ if(!current)return;
+ const dt=Math.min(.035,(t-lastTime)/1000||0);
+ lastTime=t;
+ if(game&&!game.over){
+  update(dt);
+  draw();
+ }
+ raf=requestAnimationFrame(loop);
+}
+
+/* =========================================
+   GRA 1 — NEON SNAKE
+========================================= */
+
+const CELL=30,COLS=30,ROWS=18;
+
+function initSnake(){
+ game={
+  over:false,score:0,
+  snake:[{x:8,y:9},{x:7,y:9},{x:6,y:9}],
+  dir:{x:1,y:0},next:{x:1,y:0},
+  food:{x:18,y:9},
+  timer:0,speed:.14
+ };
+ placeFood();
+ controls([["up","▲"],["left","◀"],["down","▼"],["right","▶"]]);
+ hud([["PUNKTY",0],["REKORD",recordFor("snake").best],["DŁUGOŚĆ",3]]);
+}
+function placeFood(){
+ do{
+  game.food={x:ri(0,COLS-1),y:ri(0,ROWS-1)};
+ }while(game.snake.some(p=>p.x===game.food.x&&p.y===game.food.y));
+}
+function snakeDirection(x,y){
+ if(x===-game.dir.x&&y===-game.dir.y)return;
+ game.next={x,y};
+}
+function updateSnake(dt){
+ const g=game;
+ g.timer+=dt;
+ if(g.timer<g.speed)return;
+ g.timer=0;
+ g.dir=g.next;
+
+ const head=g.snake[0];
+ const next={x:head.x+g.dir.x,y:head.y+g.dir.y};
+ const eating=next.x===g.food.x&&next.y===g.food.y;
+
+ if(next.x<0||next.x>=COLS||next.y<0||next.y>=ROWS||
+    g.snake.slice(0,eating?g.snake.length:g.snake.length-1)
+    .some(p=>p.x===next.x&&p.y===next.y)){
+  finish("KONIEC GRY",`Zdobyłeś ${g.score} punktów. Spróbuj pobić swój rekord!`,g.score);
+  return;
+ }
+
+ g.snake.unshift(next);
+ if(eating){
+  g.score+=10;
+  g.speed=Math.max(.055,g.speed-.002);
+  placeFood();
+ }else{
+  g.snake.pop();
+ }
+
+ hud([
+  ["PUNKTY",g.score],
+  ["REKORD",Math.max(g.score,recordFor("snake").best)],
+  ["DŁUGOŚĆ",g.snake.length]
+ ]);
+}
+function drawSnake(){
+ const g=game;
+ background("#050c1b");
+
+ for(let y=0;y<ROWS;y++){
+  for(let x=0;x<COLS;x++){
+   rect(x*CELL,y*CELL,CELL-1,CELL-1,
+    (x+y)%2?"#0a192a":"#0d2034");
+  }
+ }
+
+ // Neonowe jedzenie
+ ctx.shadowColor="#ff348c";ctx.shadowBlur=22;
+ circle(g.food.x*CELL+15,g.food.y*CELL+15,10,"#ff348c");
+ ctx.shadowBlur=0;
+ circle(g.food.x*CELL+12,g.food.y*CELL+11,3,"#fff");
+
+ // Wąż
+ g.snake.forEach((p,i)=>{
+  const x=p.x*CELL+3,y=p.y*CELL+3;
+  ctx.shadowColor=i===0?"#4df6ff":"#13db9d";
+  ctx.shadowBlur=13;
+  rect(x,y,24,24,i===0?"#4df6ff":"#13db9d");
+  ctx.shadowBlur=0;
+  if(i===0){
+   circle(x+8,y+8,2,"#06202b");
+   circle(x+17,y+8,2,"#06202b");
+  }
+ });
+ label("NEON SNAKE",450,27,17,"#dffcff");
+}
+
+/* =========================================
+   GRA 2 — BRICK BREAKER
+========================================= */
+
+function initBrick(){
+ game={
+  over:false,score:0,lives:3,
+  paddle:400,
+  ball:{x:450,y:430,vx:210,vy:-270,r:9},
+  bricks:[],
+  particles:[]
+ };
+
+ const colors=["#ff4e83","#ff9c4a","#ffe45c","#46e6a1","#4dbbff"];
+ for(let r=0;r<6;r++){
+  for(let c=0;c<10;c++){
+   game.bricks.push({
+    x:42+c*82,y:65+r*30,w:72,h:19,
+    on:true,color:colors[r%colors.length]
+   });
+  }
+ }
+ controls([["left","◀"],["right","▶"]]);
+ hud([["PUNKTY",0],["ŻYCIA",3],["REKORD",recordFor("brick").best]]);
+}
+function updateBrick(dt){
+ const g=game,b=g.ball;
+
+ if(keys.ArrowLeft||keys.a)g.paddle-=460*dt;
+ if(keys.ArrowRight||keys.d)g.paddle+=460*dt;
+ g.paddle=clamp(g.paddle,0,800);
+
+ b.x+=b.vx*dt;
+ b.y+=b.vy*dt;
+
+ if(b.x-b.r<0){b.x=b.r;b.vx=Math.abs(b.vx)}
+ if(b.x+b.r>W){b.x=W-b.r;b.vx=-Math.abs(b.vx)}
+ if(b.y-b.r<0){b.y=b.r;b.vy=Math.abs(b.vy)}
+
+ // Odbicie od paletki
+ if(b.vy>0&&b.y+b.r>=474&&b.y-b.r<=490&&
+    b.x>=g.paddle&&b.x<=g.paddle+100){
+  const hit=(b.x-(g.paddle+50))/50;
+  b.vx=hit*340;
+  b.vy=-Math.max(230,Math.abs(b.vy));
+  b.y=474-b.r;
+ }
+
+ // Uderzenia w cegły
+ for(const br of g.bricks){
+  if(!br.on)continue;
+  if(b.x+b.r>br.x&&b.x-b.r<br.x+br.w&&
+     b.y+b.r>br.y&&b.y-b.r<br.y+br.h){
+   br.on=false;
+   g.score+=10;
+   b.vy*=-1;
+   for(let i=0;i<5;i++){
+    g.particles.push({x:b.x,y:b.y,vx:rand(-100,100),vy:rand(-100,100),life:.4,color:br.color});
+   }
+   break;
+  }
+ }
+
+ g.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
+ g.particles=g.particles.filter(p=>p.life>0);
+
+ if(b.y-b.r>H){
+  g.lives--;
+  if(g.lives<=0){
+   finish("KONIEC GRY",`Zdobyte punkty: ${g.score}.`,g.score);
+   return;
+  }
+  b.x=450;b.y=430;
+  b.vx=ri(0,1)?220:-220;b.vy=-270;
+ }
+
+ if(g.bricks.every(br=>!br.on)){
+  finish("POZIOM UKOŃCZONY!",`Rozbiłeś wszystkie cegły! Wynik: ${g.score} punktów.`,g.score);
+  return;
+ }
+
+ hud([["PUNKTY",g.score],["ŻYCIA",g.lives],["REKORD",Math.max(g.score,recordFor("brick").best)]]);
+}
+function drawBrick(){
+ const g=game;
+ background("#090d25");
+
+ // Gwiazdy w tle
+ for(let i=0;i<65;i++){
+  circle((i*137)%W,(i*79)%H,1,"#52628e");
+ }
+
+ // Cegły
+ g.bricks.forEach(br=>{
+  if(!br.on)return;
+  ctx.shadowColor=br.color;ctx.shadowBlur=9;
+  rect(br.x,br.y,br.w,br.h,br.color);
+  rect(br.x+3,br.y+3,br.w-6,3,"#ffffff66");
+  ctx.shadowBlur=0;
+ });
+
+ // Paletka
+ ctx.shadowColor="#4df6ff";ctx.shadowBlur=20;
+ rect(g.paddle,474,100,14,"#4df6ff");
+ ctx.shadowBlur=0;
+ rect(g.paddle+12,477,76,3,"#fff");
+
+ // Piłka
+ ctx.shadowColor="#fff";ctx.shadowBlur=18;
+ circle(g.ball.x,g.ball.y,g.ball.r,"#fff");
+ ctx.shadowBlur=0;
+
+ g.particles.forEach(p=>{
+  ctx.globalAlpha=Math.max(0,p.life/.4);
+  circle(p.x,p.y,3,p.color);
+ });
+ ctx.globalAlpha=1;
+
+ label("BRICK BREAKER",450,30,18,"#dffcff");
+}
+
+/* =========================================
+   GRA 3 — PENALTY MASTER
+========================================= */
+
+function initPenalty(){
+ game={
+  over:false,
+  goals:0,saves:0,score:0,round:0,
+  phase:"aim",
+  ball:{x:450,y:470},
+  keeper:{x:450,y:225},
+  shot:null,
+  particles:[],
+  message:"WYBIERZ MIEJSCE STRZAŁU"
+ };
+ controls([["shoot","⚽ STRZEL!"]]);
+ updatePenaltyHUD();
+}
+function updatePenaltyHUD(){
+ hud([
+  ["GOLE",game.goals],
+  ["OBRONY",game.saves],
+  ["PUNKTY",game.score],
+  ["STRZAŁ",Math.min(game.round+1,5)+"/5"]
+ ]);
+}
+function shootPenalty(x,y){
+ const g=game;
+ if(g.phase!=="aim")return;
+
+ // Bramki i marginesy
+ x=clamp(x,175,725);
+ y=clamp(y,75,260);
+
+ // Bramkarz wybiera miejsce interwencji.
+ // Pozycja widoczna na ekranie jest tą samą,
+ // która zostanie wykorzystana do sprawdzenia obrony.
+ const keeperX=clamp(x+rand(-105,105),190,710);
+ const keeperY=rand(170,245);
+
+ g.shot={
+  x,y,t:0,
+  keeperX,keeperY,
+  startX:450,startY:470,
+  saved:false
+ };
+ g.phase="flight";
+ g.message="BRAMKARZ REAGUJE!";
+}
+function updatePenalty(dt){
+ const g=game;
+
+ if(g.phase==="flight"){
+  const s=g.shot;
+  s.t+=dt;
+  const k=clamp(s.t/.7,0,1);
+  const ease=1-Math.pow(1-k,2);
+
+  g.ball.x=s.startX+(s.x-s.startX)*ease;
+  g.ball.y=s.startY+(s.y-s.startY)*ease;
+
+  g.keeper.x=450+(s.keeperX-450)*Math.min(1,k*1.6);
+  g.keeper.y=225+(s.keeperY-225)*Math.min(1,k*1.6);
+
+  if(k>=1){
+   const distance=Math.hypot(s.x-s.keeperX,s.y-s.keeperY);
+   const saved=distance<72;
+
+   if(saved){
+    g.saves++;
+    g.message="BRAMKARZ BRONI!";
+   }else{
+    g.goals++;
+    g.score+=100;
+    g.message="GOOOOOOL!";
+    for(let i=0;i<30;i++){
+     g.particles.push({x:s.x,y:s.y,vx:rand(-180,180),vy:rand(-180,180),life:1,color:"#ffe66d"});
+    }
+   }
+   g.round++;
+   g.phase="result";
+   g.timer=0;
+   updatePenaltyHUD();
+  }
+ }
+ else if(g.phase==="result"){
+  g.timer+=dt;
+  g.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});
+  g.particles=g.particles.filter(p=>p.life>0);
+
+  if(g.timer>1.3){
+   if(g.round>=5){
+    finish(
+     g.goals>=4?"MISTRZ KARNYCH!":"KONIEC MECZU",
+     `Wynik: ${g.goals}/5 goli. Obrony: ${g.saves}. Zdobyte punkty: ${g.score}.`,
+     g.score
+    );
+    return;
+   }
+   g.phase="aim";
+   g.ball={x:450,y:470};
+   g.keeper={x:450,y:225};
+   g.shot=null;
+   g.message="KOLEJNY STRZAŁ — WYBIERZ CEL!";
+  }
+ }
+ $("hint").textContent=g.message;
+}
+function drawPenalty(){
+ const g=game;
+ background("#092b20");
+
+ // Stadion
+ const sky=ctx.createLinearGradient(0,0,0,250);
+ sky.addColorStop(0,"#09172e");sky.addColorStop(1,"#354260");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,245);
+
+ rect(0,180,W,70,"#182b42");
+ for(let i=0;i<220;i++){
+  circle((i*73)%W,185+(i*31)%58,2,["#fff","#ffda61","#55d9ff","#ff6c92"][i%4]);
+ }
+
+ // Reflektory
+ for(const x of [65,835]){
+  const grad=ctx.createRadialGradient(x,25,2,x,25,130);
+  grad.addColorStop(0,"#ffffff88");grad.addColorStop(1,"#ffffff00");
+  ctx.fillStyle=grad;ctx.fillRect(x-130,0,260,180);
+ }
+
+ // Murawa
+ const grass=ctx.createLinearGradient(0,240,0,H);
+ grass.addColorStop(0,"#237848");grass.addColorStop(1,"#092e20");
+ ctx.fillStyle=grass;ctx.fillRect(0,240,W,300);
+
+ for(let i=0;i<8;i++){
+  rect(0,250+i*38,W,19,i%2?"#ffffff08":"#00000008");
+ }
+
+ // Linie boiska
+ ctx.strokeStyle="#ffffff99";ctx.lineWidth=2;
+ ctx.strokeRect(45,255,810,280);
+ ctx.strokeRect(180,255,540,170);
+ ctx.beginPath();ctx.arc(450,485,120,Math.PI,0);ctx.stroke();
+
+ // Bramka
+ ctx.fillStyle="#ffffff12";ctx.fillRect(165,65,570,195);
+ ctx.strokeStyle="#fff";ctx.lineWidth=7;
+ ctx.strokeRect(165,65,570,195);
+ ctx.strokeStyle="#ffffff55";ctx.lineWidth=1;
+
+ for(let i=1;i<15;i++){
+  ctx.beginPath();ctx.moveTo(165+i*570/15,65);ctx.lineTo(165+i*570/15,260);ctx.stroke();
+ }
+ for(let i=1;i<7;i++){
+  ctx.beginPath();ctx.moveTo(165,65+i*195/7);ctx.lineTo(735,65+i*195/7);ctx.stroke();
+ }
+
+ // Bramkarz
+ const k=g.keeper;
+ ctx.save();
+ ctx.translate(k.x,k.y);
+ const dive=g.phase==="flight"&&g.shot;
+ if(dive){
+  ctx.rotate(clamp((g.shot.keeperX-450)/250,-.55,.55));
+ }
+ // Cień
+ ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(0,42,38,9,0,0,Math.PI*2);ctx.fill();
+ // Nogi
+ ctx.strokeStyle="#e9b88c";ctx.lineWidth=12;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-9,20);ctx.lineTo(-19,46);ctx.moveTo(9,20);ctx.lineTo(19,46);ctx.stroke();
+ // Ręce
+ ctx.strokeStyle="#e9b88c";ctx.lineWidth=12;
+ ctx.beginPath();ctx.moveTo(-12,-7);ctx.lineTo(-43,-30);ctx.moveTo(12,-7);ctx.lineTo(43,-30);ctx.stroke();
+ // Rękawice
+ circle(-45,-32,12,"#ffe66d");circle(45,-32,12,"#ffe66d");
+ // Koszulka
+ ctx.fillStyle="#e93658";ctx.fillRect(-21,-17,42,48);
+ ctx.strokeStyle="#ff9bad";ctx.lineWidth=2;ctx.strokeRect(-21,-17,42,48);
+ // Głowa
+ circle(0,-34,15,"#e8b88b");
+ circle(-5,-38,2,"#1a1725");circle(5,-38,2,"#1a1725");
+ rect(-12,-49,24,7,"#302238");
+ ctx.restore();
+
+ // Piłka
+ ctx.shadowColor="#fff";ctx.shadowBlur=12;
+ circle(g.ball.x,g.ball.y,g.phase==="flight"?Math.max(6,13-g.shot.t*7):13,"#fff");
+ ctx.shadowBlur=0;
+ circle(g.ball.x-4,g.ball.y-4,3,"#172334");
+
+ g.particles.forEach(p=>{
+  ctx.globalAlpha=Math.max(0,p.life);
+  circle(p.x,p.y,4,p.color);
+ });
+ ctx.globalAlpha=1;
+
+ label("PENALTY MASTER",450,30,20,"#ffe66d");
+ if(g.phase==="aim")label("WYBIERZ MIEJSCE STRZAŁU",450,300,17,"#fff");
+ if(g.phase==="result")label(g.message,450,330,30,"#ffe66d");
+}
+
+/* =========================================
+   STEROWANIE I URUCHAMIANIE
+========================================= */
+
+function update(dt){
+ if(current==="snake")updateSnake(dt);
+ if(current==="brick")updateBrick(dt);
+ if(current==="penalty")updatePenalty(dt);
+}
+function draw(){
+ if(current==="snake")drawSnake();
+ if(current==="brick")drawBrick();
+ if(current==="penalty")drawPenalty();
+}
+function action(a){
+ if(!game||game.over)return;
+
+ if(current==="snake"){
+  if(a==="up")snakeDirection(0,-1);
+  if(a==="down")snakeDirection(0,1);
+  if(a==="left")snakeDirection(-1,0);
+  if(a==="right")snakeDirection(1,0);
+ }
+ if(current==="penalty"&&a==="shoot"){
+  shootPenalty(450,140);
+ }
+}
+
+document.addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+ keys[e.key]=true;
+ keys[k]=true;
+
+ if(!game||game.over)return;
+
+ if(current==="snake"){
+  if(k==="arrowup"||k==="w")snakeDirection(0,-1);
+  if(k==="arrowdown"||k==="s")snakeDirection(0,1);
+  if(k==="arrowleft"||k==="a")snakeDirection(-1,0);
+  if(k==="arrowright"||k==="d")snakeDirection(1,0);
+ }
+});
+document.addEventListener("keyup",e=>{
+ keys[e.key]=false;
+ keys[e.key.toLowerCase()]=false;
+});
+
+// Mysz i dotyk — paletka oraz celowanie w bramkę.
+canvas.addEventListener("pointermove",e=>{
+ if(!game||game.over)return;
+ const r=canvas.getBoundingClientRect();
+ const x=(e.clientX-r.left)/r.width*W;
+ pointerX=x;
+ if(current==="brick")game.paddle=clamp(x-50,0,800);
+});
+canvas.addEventListener("pointerdown",e=>{
+ if(!game||game.over)return;
+ const r=canvas.getBoundingClientRect();
+ const x=(e.clientX-r.left)/r.width*W;
+ const y=(e.clientY-r.top)/r.height*H;
+
+ if(current==="penalty"&&game.phase==="aim"&&
+    x>=165&&x<=735&&y>=65&&y<=260){
+  shootPenalty(x,y);
+ }
+});
+
+// Ruch paletki z klawiatury
+const oldUpdateBrick=updateBrick;
+updateBrick=function(dt){
+ oldUpdateBrick(dt);
+};
+
+// Start
+$("hint").textContent="Wybierz grę z menu.";
+</script>
+</body>
+</html>
